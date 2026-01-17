@@ -2,8 +2,14 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>땅따먹기 게임 - Territory Conquer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Azeret+Mono:wght@500;700&display=swap" rel="stylesheet">
+
     <style>
         * {
             margin: 0;
@@ -11,14 +17,60 @@
             box-sizing: border-box;
         }
 
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.4), 0 0 40px rgba(236, 72, 153, 0.2); }
+            50% { box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), 0 0 60px rgba(236, 72, 153, 0.4); }
+        }
+
         body {
-            background: #0a0a0a;
-            font-family: 'Arial', sans-serif;
+            background: linear-gradient(-45deg, #0f0820, #1a0b2e, #16213e, #0f0820);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            font-family: 'Outfit', sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             color: white;
+            overflow: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            pointer-events: none;
         }
 
         #gameContainer {
@@ -26,102 +78,174 @@
         }
 
         #gameCanvas {
-            border: 4px solid #00ffaa;
-            box-shadow: 0 0 20px rgba(0, 255, 170, 0.5);
+            border: 3px solid rgba(139, 92, 246, 0.5);
+            border-radius: 16px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.5),
+                0 0 80px rgba(139, 92, 246, 0.3),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
             display: block;
+            animation: glow 3s ease-in-out infinite;
         }
 
         #hud {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
-            background: rgba(0, 0, 0, 0.8);
-            padding: 15px;
-            border-radius: 8px;
-            border: 2px solid #00ffaa;
+            top: 16px;
+            left: 16px;
+            right: 16px;
+            background: rgba(15, 8, 32, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px 24px;
+            border-radius: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            animation: slideIn 0.6s ease-out;
         }
 
         .hud-item {
-            font-size: 18px;
-            font-weight: bold;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Azeret Mono', monospace;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
         }
 
         .lives {
-            color: #ff4444;
+            color: #f43f5e;
+            text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
         }
 
         .level {
-            color: #00ffaa;
+            color: #8b5cf6;
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
         }
 
         .percent {
-            color: #ffaa00;
+            color: #ec4899;
+            text-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
         }
 
         #progressBar {
             position: absolute;
-            bottom: 10px;
-            left: 10px;
-            right: 10px;
-            height: 30px;
-            background: rgba(0, 0, 0, 0.8);
-            border: 2px solid #00ffaa;
-            border-radius: 8px;
+            bottom: 16px;
+            left: 16px;
+            right: 16px;
+            height: 40px;
+            background: rgba(15, 8, 32, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
             overflow: hidden;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.8s ease-out;
         }
 
         #progressFill {
             height: 100%;
-            background: linear-gradient(90deg, #00ffaa, #00ff00);
+            background: linear-gradient(90deg, #8b5cf6, #ec4899, #f43f5e);
+            background-size: 200% 100%;
+            animation: gradientShift 3s ease infinite;
             width: 0%;
-            transition: width 0.3s;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            color: #000;
+            font-weight: 700;
+            font-family: 'Azeret Mono', monospace;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            font-size: 14px;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        #progressFill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
         }
 
         #photoGallery {
             position: absolute;
-            top: 10px;
-            right: -220px;
-            width: 200px;
-            background: rgba(0, 0, 0, 0.9);
-            padding: 15px;
-            border-radius: 8px;
-            border: 2px solid #00ffaa;
+            top: 16px;
+            right: -240px;
+            width: 220px;
+            background: rgba(15, 8, 32, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: slideIn 1s ease-out;
         }
 
         #photoGallery h3 {
-            margin-bottom: 10px;
-            color: #00ffaa;
+            margin-bottom: 16px;
+            color: #8b5cf6;
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-family: 'Azeret Mono', monospace;
+            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
         }
 
         .photo-slot {
-            width: 80px;
-            height: 80px;
-            margin: 8px;
-            border: 2px solid #00ffaa;
-            border-radius: 5px;
+            width: 85px;
+            height: 85px;
+            margin: 6px;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 12px;
             display: inline-block;
             background-size: cover;
             background-position: center;
             cursor: pointer;
-            transition: transform 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-slot::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
         .photo-slot:hover {
-            transform: scale(1.1);
+            transform: scale(1.1) translateY(-4px);
+            border-color: #8b5cf6;
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+        }
+
+        .photo-slot:hover::before {
+            opacity: 1;
         }
 
         .photo-slot.locked {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: #666;
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(139, 92, 246, 0.2);
             position: relative;
         }
 
@@ -131,7 +255,8 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            font-size: 30px;
+            font-size: 32px;
+            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
         }
 
         #startScreen, #victoryScreen, #gameOverScreen {
@@ -140,44 +265,85 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(15, 8, 32, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 100;
+            border-radius: 16px;
         }
 
         #startScreen h1 {
-            font-size: 48px;
-            color: #00ffaa;
-            margin-bottom: 30px;
-            text-shadow: 0 0 20px rgba(0, 255, 170, 0.8);
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899, #f43f5e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 40px;
+            text-shadow: 0 0 60px rgba(139, 92, 246, 0.5);
+            animation: float 3s ease-in-out infinite;
+            letter-spacing: -2px;
         }
 
         #startScreen p {
             font-size: 18px;
             margin: 8px 0;
-            color: #ccc;
+            color: rgba(255, 255, 255, 0.8);
             text-align: center;
+            font-weight: 400;
         }
 
         .game-btn {
-            background: #00ffaa;
-            color: #000;
-            padding: 15px 40px;
-            border: none;
-            border-radius: 8px;
-            font-size: 20px;
-            font-weight: bold;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            padding: 16px 48px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
             cursor: pointer;
-            margin-top: 20px;
-            transition: all 0.3s;
+            margin: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow:
+                0 8px 24px rgba(139, 92, 246, 0.4),
+                0 4px 12px rgba(236, 72, 153, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
         }
 
         .game-btn:hover {
-            background: #00dd88;
-            transform: scale(1.05);
+            transform: translateY(-2px) scale(1.02);
+            box-shadow:
+                0 12px 32px rgba(139, 92, 246, 0.6),
+                0 6px 16px rgba(236, 72, 153, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .game-btn:hover::before {
+            left: 100%;
+        }
+
+        .game-btn:active {
+            transform: translateY(0) scale(0.98);
         }
 
         #victoryScreen {
@@ -185,9 +351,21 @@
         }
 
         #victoryScreen h2 {
-            font-size: 56px;
-            color: #00ffaa;
-            margin-bottom: 20px;
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            animation: pulse 2s ease-in-out infinite;
+            letter-spacing: -2px;
+        }
+
+        #victoryScreen p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
         }
 
         #gameOverScreen {
@@ -195,9 +373,20 @@
         }
 
         #gameOverScreen h2 {
-            font-size: 56px;
-            color: #ff4444;
-            margin-bottom: 20px;
+            font-size: 72px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #f43f5e, #dc2626);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            letter-spacing: -2px;
+        }
+
+        #gameOverScreen p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
         }
 
         #photoModal {
@@ -206,7 +395,9 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(15, 8, 32, 0.98);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             display: none;
             justify-content: center;
             align-items: center;
@@ -214,37 +405,274 @@
         }
 
         #photoModal img {
-            max-width: 80%;
-            max-height: 80%;
-            border: 5px solid #00ffaa;
-            border-radius: 10px;
+            max-width: 85%;
+            max-height: 85%;
+            border: 3px solid rgba(139, 92, 246, 0.5);
+            border-radius: 16px;
+            box-shadow:
+                0 24px 64px rgba(0, 0, 0, 0.6),
+                0 0 80px rgba(139, 92, 246, 0.3),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            animation: slideIn 0.4s ease-out;
         }
 
         #photoModal .close {
             position: absolute;
-            top: 30px;
-            right: 50px;
-            font-size: 50px;
+            top: 40px;
+            right: 60px;
+            width: 48px;
+            height: 48px;
+            font-size: 32px;
             color: white;
             cursor: pointer;
+            background: rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #photoModal .close:hover {
+            background: rgba(139, 92, 246, 0.4);
+            transform: rotate(90deg) scale(1.1);
+            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.5);
         }
 
         .instructions {
-            max-width: 600px;
-            padding: 20px;
-            background: rgba(0, 255, 170, 0.1);
-            border: 2px solid #00ffaa;
-            border-radius: 10px;
-            margin-top: 20px;
+            max-width: 640px;
+            padding: 32px;
+            background: rgba(139, 92, 246, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            margin-top: 32px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .instructions h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #8b5cf6;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .instructions ul {
             text-align: left;
-            margin-top: 10px;
+            margin-top: 16px;
+            list-style: none;
+            padding: 0;
         }
 
         .instructions li {
-            margin: 5px 0;
+            margin: 12px 0;
+            padding-left: 32px;
+            position: relative;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .instructions li::before {
+            content: '→';
+            position: absolute;
+            left: 8px;
+            color: #ec4899;
+            font-weight: bold;
+        }
+
+        /* Mobile Controls */
+        #mobileControls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 12px;
+            z-index: 50;
+        }
+
+        .control-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .control-btn {
+            width: 64px;
+            height: 64px;
+            background: rgba(139, 92, 246, 0.3);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            border-radius: 12px;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            transition: all 0.2s;
+            box-shadow:
+                0 4px 16px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .control-btn:active {
+            background: rgba(139, 92, 246, 0.6);
+            transform: scale(0.95);
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .control-btn.pressed {
+            background: rgba(236, 72, 153, 0.6);
+            border-color: rgba(236, 72, 153, 0.8);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            body {
+                padding: 0;
+                margin: 0;
+            }
+
+            #gameCanvas {
+                max-width: 100vw;
+                max-height: calc(100vh - 250px);
+                width: auto !important;
+                height: auto !important;
+            }
+
+            #gameContainer {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                width: 100vw;
+                height: 100vh;
+                padding-top: 80px;
+            }
+
+            #photoGallery {
+                position: fixed;
+                top: 90px;
+                right: 10px;
+                left: auto;
+                width: auto;
+                padding: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+            }
+
+            #photoGallery h3 {
+                font-size: 10px;
+                margin: 0 0 6px 0;
+                writing-mode: horizontal-tb;
+                text-align: center;
+            }
+
+            #photoGrid {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .photo-slot {
+                width: 48px;
+                height: 48px;
+                margin: 0;
+            }
+
+            .photo-slot.locked::after {
+                font-size: 20px;
+            }
+
+            #mobileControls {
+                display: grid;
+                grid-template-rows: repeat(3, auto);
+            }
+
+            #hud {
+                top: 10px;
+                left: 10px;
+                right: 10px;
+                padding: 12px 16px;
+                font-size: 14px;
+            }
+
+            .hud-item {
+                font-size: 13px;
+            }
+
+            #progressBar {
+                display: none;
+            }
+
+            #progressFill {
+                font-size: 12px;
+            }
+
+            #startScreen h1 {
+                font-size: 48px;
+                padding: 0 20px;
+            }
+
+            .instructions {
+                max-width: 90vw;
+                padding: 20px;
+                margin-top: 20px;
+            }
+
+            .instructions h3 {
+                font-size: 18px;
+            }
+
+            .instructions li {
+                font-size: 14px;
+                margin: 8px 0;
+            }
+
+            .game-btn {
+                padding: 14px 32px;
+                font-size: 16px;
+            }
+
+            #victoryScreen h2,
+            #gameOverScreen h2 {
+                font-size: 56px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            #startScreen h1 {
+                font-size: 36px;
+            }
+
+            #victoryScreen h2,
+            #gameOverScreen h2 {
+                font-size: 42px;
+            }
+
+            .control-btn {
+                width: 56px;
+                height: 56px;
+                font-size: 20px;
+            }
         }
     </style>
 </head>
@@ -272,10 +700,10 @@
             <div class="instructions">
                 <h3>게임 방법</h3>
                 <ul>
-                    <li>⌨️ 방향키 또는 WASD로 이동</li>
-                    <li>🎨 파란 영역이 안전한 땅</li>
+                    <li>⌨️ 방향키 또는 WASD로 이동 (모바일: 화면 버튼)</li>
+                    <li>🎨 보라색 영역이 안전한 땅</li>
                     <li>📏 검은 영역으로 나가면 선이 그어짐</li>
-                    <li>🔄 다시 파란 땅으로 돌아오면 영역 점령!</li>
+                    <li>🔄 다시 보라색 땅으로 돌아오면 영역 점령!</li>
                     <li>📸 점령한 땅에서 사진이 드러남</li>
                     <li>⚠️ 선을 그리는 중 적에 닿으면 사망</li>
                     <li>🎯 목표: 70% 이상 점령</li>
@@ -301,6 +729,18 @@
         <div id="photoModal">
             <span class="close" onclick="closePhotoModal()">&times;</span>
             <img id="modalImage" src="" alt="Photo">
+        </div>
+
+        <!-- Mobile Controls -->
+        <div id="mobileControls">
+            <div class="control-row">
+                <div class="control-btn" data-key="w">↑</div>
+            </div>
+            <div class="control-row">
+                <div class="control-btn" data-key="a">←</div>
+                <div class="control-btn" data-key="s">↓</div>
+                <div class="control-btn" data-key="d">→</div>
+            </div>
         </div>
     </div>
 
@@ -344,7 +784,7 @@
             constructor() {
                 this.x = GRID_WIDTH / 2;
                 this.y = GRID_HEIGHT - 20;
-                this.size = 8;
+                this.size = 5; // 크기 줄임 (8 -> 5)
                 this.speed = 2;
                 this.drawing = false;
                 this.path = [];
@@ -372,9 +812,9 @@
                     this.x += this.speed;
                 }
 
-                // Boundary check
-                this.x = Math.max(this.size, Math.min(GRID_WIDTH - this.size, this.x));
-                this.y = Math.max(this.size, Math.min(GRID_HEIGHT - this.size, this.y));
+                // Boundary check (더 느슨하게 - 끝까지 갈 수 있도록)
+                this.x = Math.max(1, Math.min(GRID_WIDTH - 1, this.x));
+                this.y = Math.max(1, Math.min(GRID_HEIGHT - 1, this.y));
 
                 // Check if moved
                 if (this.x !== oldX || this.y !== oldY) {
@@ -457,55 +897,54 @@
 
                 // Draw path if drawing
                 if (this.drawing && this.path.length > 1) {
-                    ctx.strokeStyle = '#ff0000';
+                    ctx.strokeStyle = '#ec4899';
                     ctx.lineWidth = 4;
+                    ctx.shadowColor = 'rgba(236, 72, 153, 0.8)';
+                    ctx.shadowBlur = 10;
                     ctx.beginPath();
                     ctx.moveTo(this.path[0].x * SCALE, this.path[0].y * SCALE);
                     for (let i = 1; i < this.path.length; i++) {
                         ctx.lineTo(this.path[i].x * SCALE, this.path[i].y * SCALE);
                     }
                     ctx.stroke();
+                    ctx.shadowBlur = 0;
                 }
 
-                // Draw player (checkered ball)
+                // Draw player (modern gradient ball)
                 const drawX = this.x * SCALE;
                 const drawY = this.y * SCALE;
                 const drawSize = this.size * SCALE;
 
                 // Invincibility flashing
                 if (!this.invincible || Math.floor(this.invincibleTime / 10) % 2 === 0) {
-                    // Outer circle (yellow/white)
-                    ctx.fillStyle = '#ffff00';
+                    // Glow effect
+                    ctx.shadowColor = 'rgba(236, 72, 153, 0.8)';
+                    ctx.shadowBlur = 20;
+
+                    // Gradient fill
+                    const gradient = ctx.createRadialGradient(
+                        drawX - drawSize * 0.3, drawY - drawSize * 0.3, 0,
+                        drawX, drawY, drawSize
+                    );
+                    gradient.addColorStop(0, '#ffffff');
+                    gradient.addColorStop(0.3, '#ec4899');
+                    gradient.addColorStop(1, '#8b5cf6');
+
+                    ctx.fillStyle = gradient;
                     ctx.beginPath();
                     ctx.arc(drawX, drawY, drawSize, 0, Math.PI * 2);
                     ctx.fill();
+                    ctx.shadowBlur = 0;
 
-                    // Inner checkered pattern
-                    ctx.save();
+                    // Highlight
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
                     ctx.beginPath();
-                    ctx.arc(drawX, drawY, drawSize - 2, 0, Math.PI * 2);
-                    ctx.clip();
-
-                    const checks = 4;
-                    const checkSize = (drawSize * 2) / checks;
-                    ctx.fillStyle = '#000000';
-                    for (let i = 0; i < checks; i++) {
-                        for (let j = 0; j < checks; j++) {
-                            if ((i + j) % 2 === 1) {
-                                ctx.fillRect(
-                                    drawX - drawSize + i * checkSize,
-                                    drawY - drawSize + j * checkSize,
-                                    checkSize,
-                                    checkSize
-                                );
-                            }
-                        }
-                    }
-                    ctx.restore();
+                    ctx.arc(drawX - drawSize * 0.3, drawY - drawSize * 0.3, drawSize * 0.4, 0, Math.PI * 2);
+                    ctx.fill();
 
                     // Border
-                    ctx.strokeStyle = '#ffffff';
-                    ctx.lineWidth = 3;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.arc(drawX, drawY, drawSize, 0, Math.PI * 2);
                     ctx.stroke();
@@ -617,6 +1056,10 @@
                 const drawY = this.y * SCALE;
                 const drawSize = this.size * SCALE;
 
+                // Glow effect
+                ctx.shadowColor = this.color;
+                ctx.shadowBlur = 15;
+
                 // Draw triangle
                 ctx.fillStyle = this.color;
                 ctx.beginPath();
@@ -625,9 +1068,24 @@
                 ctx.lineTo(drawX + drawSize * 0.866, drawY + drawSize * 0.5);
                 ctx.closePath();
                 ctx.fill();
+                ctx.shadowBlur = 0;
 
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 3;
+                // Inner glow
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.beginPath();
+                ctx.moveTo(drawX, drawY - drawSize * 0.5);
+                ctx.lineTo(drawX - drawSize * 0.4, drawY + drawSize * 0.2);
+                ctx.lineTo(drawX + drawSize * 0.4, drawY + drawSize * 0.2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(drawX, drawY - drawSize);
+                ctx.lineTo(drawX - drawSize * 0.866, drawY + drawSize * 0.5);
+                ctx.lineTo(drawX + drawSize * 0.866, drawY + drawSize * 0.5);
+                ctx.closePath();
                 ctx.stroke();
 
                 ctx.restore();
@@ -840,7 +1298,7 @@
             territoryCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
             // 점령된 영역만 그리기 (한 번만!)
-            territoryCtx.fillStyle = '#0066ff';
+            territoryCtx.fillStyle = '#8b5cf6';
             for (let y = 0; y < GRID_HEIGHT; y++) {
                 for (let x = 0; x < GRID_WIDTH; x++) {
                     if (gameState.territory[y] && gameState.territory[y][x] === 1) {
@@ -965,6 +1423,17 @@
             gameState.unlockedPhotos = [];
             initPhotoGallery();
             initLevel();
+            showMobileControls();
+        }
+
+        function showMobileControls() {
+            if (isMobileDevice()) {
+                document.getElementById('mobileControls').style.display = 'grid';
+            }
+        }
+
+        function hideMobileControls() {
+            document.getElementById('mobileControls').style.display = 'none';
         }
 
         // Victory
@@ -1019,6 +1488,7 @@
             document.getElementById('gameOverScreen').style.display = 'none';
             document.getElementById('startScreen').style.display = 'flex';
             gameState.phase = 'menu';
+            hideMobileControls();
         }
 
         // Photo gallery
@@ -1068,6 +1538,102 @@
         window.addEventListener('keyup', (e) => {
             gameState.keys[e.key] = false;
         });
+
+        // Mobile Controls
+        function isMobileDevice() {
+            return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+                   || window.innerWidth <= 900;
+        }
+
+        function setupMobileControls() {
+            if (isMobileDevice()) {
+                // Don't show controls yet - wait for game to start
+                // Handle touch events for control buttons
+                const controlBtns = document.querySelectorAll('.control-btn');
+
+                controlBtns.forEach(btn => {
+                    const key = btn.dataset.key;
+
+                    // Touch start
+                    btn.addEventListener('touchstart', (e) => {
+                        e.preventDefault();
+                        gameState.keys[key] = true;
+                        btn.classList.add('pressed');
+                    });
+
+                    // Touch end
+                    btn.addEventListener('touchend', (e) => {
+                        e.preventDefault();
+                        gameState.keys[key] = false;
+                        btn.classList.remove('pressed');
+                    });
+
+                    // Touch cancel
+                    btn.addEventListener('touchcancel', (e) => {
+                        e.preventDefault();
+                        gameState.keys[key] = false;
+                        btn.classList.remove('pressed');
+                    });
+
+                    // Mouse events for testing on desktop
+                    btn.addEventListener('mousedown', (e) => {
+                        e.preventDefault();
+                        gameState.keys[key] = true;
+                        btn.classList.add('pressed');
+                    });
+
+                    btn.addEventListener('mouseup', (e) => {
+                        e.preventDefault();
+                        gameState.keys[key] = false;
+                        btn.classList.remove('pressed');
+                    });
+
+                    btn.addEventListener('mouseleave', (e) => {
+                        gameState.keys[key] = false;
+                        btn.classList.remove('pressed');
+                    });
+                });
+
+                // Resize canvas for mobile
+                resizeCanvasForMobile();
+            }
+        }
+
+        function resizeCanvasForMobile() {
+            if (isMobileDevice()) {
+                const maxWidth = window.innerWidth;
+                const maxHeight = window.innerHeight - 200;
+                const aspectRatio = 800 / 600;
+
+                let newWidth = maxWidth;
+                let newHeight = newWidth / aspectRatio;
+
+                if (newHeight > maxHeight) {
+                    newHeight = maxHeight;
+                    newWidth = newHeight * aspectRatio;
+                }
+
+                canvas.style.width = newWidth + 'px';
+                canvas.style.height = newHeight + 'px';
+            }
+        }
+
+        // Initialize mobile controls
+        setupMobileControls();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            if (isMobileDevice()) {
+                resizeCanvasForMobile();
+            }
+        });
+
+        // Prevent pull-to-refresh on mobile
+        document.body.addEventListener('touchmove', (e) => {
+            if (e.target === canvas) {
+                e.preventDefault();
+            }
+        }, { passive: false });
 
         // Start game loop
         gameLoop();
