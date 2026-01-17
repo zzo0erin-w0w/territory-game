@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tactical RPG - 턴제 전략 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            color: white;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameCanvas {
+            border: 3px solid #00ff88;
+            background: linear-gradient(135deg, #0f3460 0%, #1a4d6d 100%);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            cursor: pointer;
+        }
+
+        #topBar {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px 40px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            text-align: center;
+        }
+
+        #turnIndicator {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff88;
+        }
+
+        #photoGallery {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            min-width: 200px;
+        }
+
+        #photoGallery h3 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        #photoGrid {
+            display: grid;
+            grid-template-columns: repeat(3, 50px);
+            gap: 8px;
+        }
+
+        .photo-slot {
+            width: 50px;
+            height: 50px;
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-slot:hover {
+            transform: scale(1.1);
+        }
+
+        .photo-slot.locked {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #666;
+            position: relative;
+        }
+
+        .photo-slot.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 20px;
+        }
+
+        #actionMenu {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            min-width: 200px;
+            display: none;
+        }
+
+        #actionMenu h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .action-btn {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            color: white;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            width: 100%;
+            text-align: left;
+        }
+
+        .action-btn:hover:not(.disabled) {
+            background: rgba(0, 255, 136, 0.3);
+            transform: translateX(5px);
+        }
+
+        .action-btn.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            border-color: #666;
+        }
+
+        .action-btn .mp-cost {
+            float: right;
+            color: #00aaff;
+            font-size: 12px;
+        }
+
+        #unitStatusPanel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #00ff88;
+            display: flex;
+            gap: 30px;
+        }
+
+        .unit-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .unit-portrait {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #00ff88;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .unit-portrait.enemy {
+            border-color: #ff4444;
+            background: rgba(255, 68, 68, 0.2);
+        }
+
+        .unit-portrait.selected {
+            box-shadow: 0 0 15px #ffff00;
+            border-color: #ffff00;
+        }
+
+        .unit-portrait.done {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+
+        .unit-info {
+            min-width: 150px;
+        }
+
+        .unit-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #00ff88;
+        }
+
+        .stat-bar {
+            background: #333;
+            height: 12px;
+            border-radius: 6px;
+            margin: 4px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.3s;
+        }
+
+        .hp-bar { background: linear-gradient(90deg, #ff0000, #00ff00); }
+        .mp-bar { background: linear-gradient(90deg, #0066ff, #00aaff); }
+
+        .stat-text {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px black;
+            line-height: 12px;
+        }
+
+        #photoModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        #photoModal img {
+            max-width: 600px;
+            max-height: 600px;
+            border: 5px solid #00ff88;
+            border-radius: 10px;
+            box-shadow: 0 0 40px rgba(0, 255, 136, 0.5);
+        }
+
+        #photoModal .close {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            font-size: 50px;
+            color: white;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        #photoModal .close:hover {
+            color: #00ff88;
+        }
+
+        #startScreen, #victoryScreen, #defeatScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+        }
+
+        #startScreen h1 {
+            font-size: 48px;
+            color: #00ff88;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        #startScreen p {
+            font-size: 18px;
+            margin: 8px 0;
+            color: #ccc;
+        }
+
+        .game-btn {
+            background: #00ff88;
+            color: #1a1a2e;
+            padding: 20px 50px;
+            border: none;
+            border-radius: 10px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s;
+        }
+
+        .game-btn:hover {
+            background: #00dd77;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        #victoryScreen {
+            display: none;
+        }
+
+        #victoryScreen h2 {
+            font-size: 56px;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+        }
+
+        #defeatScreen {
+            display: none;
+        }
+
+        #defeatScreen h2 {
+            font-size: 56px;
+            color: #ff4444;
+            margin-bottom: 20px;
+            text-shadow: 0 0 30px rgba(255, 68, 68, 0.8);
+        }
+
+        .notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 255, 136, 0.95);
+            color: #1a1a2e;
+            padding: 25px 50px;
+            border-radius: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            z-index: 600;
+            pointer-events: none;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.8);
+        }
+
+        .damage-number {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff0000;
+            text-shadow: 2px 2px 4px black;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        .heal-number {
+            position: absolute;
+            font-size: 24px;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 2px 2px 4px black;
+            pointer-events: none;
+            z-index: 100;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="topBar">
+            <div id="turnIndicator">PLAYER TURN</div>
+        </div>
+
+        <div id="photoGallery">
+            <h3>Photos: 0/5</h3>
+            <div id="photoGrid"></div>
+        </div>
+
+        <div id="actionMenu">
+            <h3>Actions</h3>
+            <div id="actionButtons"></div>
+        </div>
+
+        <div id="unitStatusPanel"></div>
+
+        <div id="startScreen">
+            <h1>⚔️ TACTICAL RPG</h1>
+            <p>턴제 전략 RPG 게임</p>
+            <p>클릭으로 유닛 선택 및 이동</p>
+            <p>스킬을 사용하여 적을 물리치세요!</p>
+            <p>전투 승리 시 사진 획득</p>
+            <button class="game-btn" onclick="startGame()">게임 시작</button>
+        </div>
+
+        <div id="victoryScreen">
+            <h2>🎉 VICTORY!</h2>
+            <p style="font-size: 20px; margin: 20px 0;">전투에서 승리했습니다!</p>
+            <button class="game-btn" onclick="nextBattle()">다음 전투</button>
+        </div>
+
+        <div id="defeatScreen">
+            <h2>💀 DEFEAT</h2>
+            <p style="font-size: 20px; margin: 20px 0;">전투에서 패배했습니다...</p>
+            <button class="game-btn" onclick="restartGame()">다시 시작</button>
+        </div>
+
+        <div id="photoModal">
+            <span class="close" onclick="closePhotoModal()">&times;</span>
+            <img id="modalImage" src="" alt="Photo">
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = 1200;
+        canvas.height = 800;
+
+        // Constants
+        const TILE_WIDTH = 64;
+        const TILE_HEIGHT = 32;
+        const GRID_SIZE = 6;
+        const OFFSET_X = canvas.width / 2;
+        const OFFSET_Y = 150;
+
+        // Photo collection
+        const PHOTO_COLLECTION = [
+            'https://picsum.photos/400/400?random=10',
+            'https://picsum.photos/400/400?random=11',
+            'https://picsum.photos/400/400?random=12',
+            'https://picsum.photos/400/400?random=13',
+            'https://picsum.photos/400/400?random=14'
+        ];
+
+        // Skill definitions
+        const SKILLS = {
+            basicAttack: {
+                id: 'basic',
+                name: 'Basic Attack',
+                type: 'attack',
+                mpCost: 0,
+                damage: 15,
+                range: 1,
+                areaRadius: 0,
+                description: 'Melee attack'
+            },
+            powerSlash: {
+                id: 'power',
+                name: 'Power Slash',
+                type: 'attack',
+                mpCost: 10,
+                damage: 30,
+                range: 1,
+                areaRadius: 0,
+                description: 'Strong attack'
+            },
+            areaBlast: {
+                id: 'area',
+                name: 'Area Blast',
+                type: 'area',
+                mpCost: 15,
+                damage: 20,
+                range: 2,
+                areaRadius: 1,
+                description: 'AOE damage'
+            },
+            heal: {
+                id: 'heal',
+                name: 'Heal',
+                type: 'heal',
+                mpCost: 12,
+                healing: 30,
+                range: 2,
+                areaRadius: 0,
+                description: 'Restore HP'
+            }
+        };
+
+        // Game state
+        let gameState = {
+            phase: 'menu',
+            turn: 1,
+            battleNumber: 0,
+            selectedUnit: null,
+            hoveredTile: null,
+            currentAction: null,
+            currentSkill: null,
+            playerUnits: [],
+            enemyUnits: [],
+            grid: [],
+            unlockedPhotos: [],
+            animating: false
+        };
+
+        // Grid tile class
+        class GridTile {
+            constructor(x, y) {
+                this.gridX = x;
+                this.gridY = y;
+                this.walkable = true;
+                this.occupied = null;
+                this.highlighted = null;
+                this.updateScreenPos();
+            }
+
+            updateScreenPos() {
+                const pos = gridToScreen(this.gridX, this.gridY);
+                this.screenX = pos.x;
+                this.screenY = pos.y;
+            }
+        }
+
+        // Unit class
+        class Unit {
+            constructor(name, team, gridX, gridY, skills, icon) {
+                this.name = name;
+                this.team = team;
+                this.gridX = gridX;
+                this.gridY = gridY;
+                this.icon = icon;
+
+                // Stats
+                this.maxHp = team === 'player' ? 100 : 80;
+                this.hp = this.maxHp;
+                this.maxMp = 50;
+                this.mp = this.maxMp;
+                this.attack = 10;
+                this.defense = 5;
+                this.moveRange = 3;
+                this.skills = skills;
+
+                // Turn state
+                this.hasMoved = false;
+                this.hasActed = false;
+                this.alive = true;
+            }
+
+            resetTurn() {
+                this.hasMoved = false;
+                this.hasActed = false;
+            }
+
+            takeDamage(amount) {
+                const actualDamage = Math.max(1, amount - this.defense);
+                this.hp -= actualDamage;
+                if (this.hp <= 0) {
+                    this.hp = 0;
+                    this.alive = false;
+                }
+                return actualDamage;
+            }
+
+            heal(amount) {
+                const actualHeal = Math.min(amount, this.maxHp - this.hp);
+                this.hp += actualHeal;
+                return actualHeal;
+            }
+        }
+
+        // Coordinate conversion functions
+        function gridToScreen(gridX, gridY) {
+            return {
+                x: OFFSET_X + (gridX - gridY) * (TILE_WIDTH / 2),
+                y: OFFSET_Y + (gridX + gridY) * (TILE_HEIGHT / 2)
+            };
+        }
+
+        function screenToGrid(screenX, screenY) {
+            const relX = screenX - OFFSET_X;
+            const relY = screenY - OFFSET_Y;
+
+            const gridX = (relX / (TILE_WIDTH/2) + relY / (TILE_HEIGHT/2)) / 2;
+            const gridY = (relY / (TILE_HEIGHT/2) - relX / (TILE_WIDTH/2)) / 2;
+
+            return {
+                x: Math.round(gridX),
+                y: Math.round(gridY)
+            };
+        }
+
+        function isValidTile(x, y) {
+            return x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE;
+        }
+
+        function getTile(x, y) {
+            if (!isValidTile(x, y)) return null;
+            return gameState.grid[y][x];
+        }
+
+        function getUnitAt(x, y) {
+            return [...gameState.playerUnits, ...gameState.enemyUnits].find(u =>
+                u.alive && u.gridX === x && u.gridY === y
+            );
+        }
+
+        function manhattanDistance(x1, y1, x2, y2) {
+            return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+        }
+
+        // Movement range calculation (BFS)
+        function calculateMovementRange(unit) {
+            const range = unit.moveRange;
+            const visited = new Set();
+            const queue = [{x: unit.gridX, y: unit.gridY, dist: 0}];
+            const reachable = [];
+
+            while (queue.length > 0) {
+                const {x, y, dist} = queue.shift();
+                const key = `${x},${y}`;
+
+                if (visited.has(key)) continue;
+                visited.add(key);
+
+                if (isValidTile(x, y)) {
+                    const occupied = getUnitAt(x, y);
+                    if (!occupied || (occupied === unit)) {
+                        if (dist > 0) reachable.push({x, y});
+
+                        if (dist < range) {
+                            [[0,1], [0,-1], [1,0], [-1,0]].forEach(([dx, dy]) => {
+                                const nx = x + dx;
+                                const ny = y + dy;
+                                if (!getUnitAt(nx, ny) || (nx === unit.gridX && ny === unit.gridY)) {
+                                    queue.push({x: nx, y: ny, dist: dist + 1});
+                                }
+                            });
+                        }
+                    }
+                }
+            }
+
+            return reachable;
+        }
+
+        // Attack range calculation
+        function calculateAttackRange(unit, skill) {
+            const targets = [];
+            const range = skill.range;
+
+            for (let dy = -range; dy <= range; dy++) {
+                for (let dx = -range; dx <= range; dx++) {
+                    const targetX = unit.gridX + dx;
+                    const targetY = unit.gridY + dy;
+                    const distance = Math.abs(dx) + Math.abs(dy);
+
+                    if (distance <= range && distance > 0 && isValidTile(targetX, targetY)) {
+                        targets.push({x: targetX, y: targetY});
+                    }
+                }
+            }
+
+            return targets;
+        }
+
+        // Get units in radius
+        function getUnitsInRadius(centerX, centerY, radius) {
+            return [...gameState.playerUnits, ...gameState.enemyUnits].filter(u =>
+                u.alive && manhattanDistance(u.gridX, u.gridY, centerX, centerY) <= radius
+            );
+        }
+
+        // Clear highlights
+        function clearHighlights() {
+            gameState.grid.forEach(row => row.forEach(tile => {
+                tile.highlighted = null;
+            }));
+        }
+
+        // Highlight tiles
+        function highlightTiles(positions, type) {
+            clearHighlights();
+            positions.forEach(pos => {
+                const tile = getTile(pos.x, pos.y);
+                if (tile) tile.highlighted = type;
+            });
+        }
+
+        // Drawing functions
+        function drawTile(tile) {
+            const {screenX, screenY} = tile;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(screenX, screenY - TILE_HEIGHT/2);
+            ctx.lineTo(screenX + TILE_WIDTH/2, screenY);
+            ctx.lineTo(screenX, screenY + TILE_HEIGHT/2);
+            ctx.lineTo(screenX - TILE_WIDTH/2, screenY);
+            ctx.closePath();
+
+            // Fill
+            if (tile.highlighted === 'move') {
+                ctx.fillStyle = 'rgba(0, 136, 255, 0.4)';
+            } else if (tile.highlighted === 'attack') {
+                ctx.fillStyle = 'rgba(255, 68, 68, 0.4)';
+            } else if (tile.highlighted === 'skill') {
+                ctx.fillStyle = 'rgba(255, 200, 0, 0.4)';
+            } else {
+                ctx.fillStyle = '#2a4858';
+            }
+            ctx.fill();
+
+            // Border
+            ctx.strokeStyle = '#1a3040';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Hover effect
+            if (gameState.hoveredTile &&
+                gameState.hoveredTile.x === tile.gridX &&
+                gameState.hoveredTile.y === tile.gridY) {
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawUnit(unit) {
+            const pos = gridToScreen(unit.gridX, unit.gridY);
+            const unitY = pos.y - 25;
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.beginPath();
+            ctx.ellipse(pos.x, pos.y + 5, 12, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Unit circle
+            ctx.fillStyle = unit.team === 'player' ? '#00ff88' : '#ff4444';
+            ctx.beginPath();
+            ctx.arc(pos.x, unitY, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Icon
+            ctx.fillStyle = '#1a1a2e';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(unit.icon, pos.x, unitY);
+
+            // Selection ring
+            if (gameState.selectedUnit === unit) {
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(pos.x, unitY, 22, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // HP bar
+            const barWidth = 40;
+            const barHeight = 4;
+            const barY = unitY - 30;
+
+            ctx.fillStyle = '#333';
+            ctx.fillRect(pos.x - barWidth/2, barY, barWidth, barHeight);
+
+            const hpPercent = unit.hp / unit.maxHp;
+            ctx.fillStyle = hpPercent > 0.5 ? '#00ff00' : hpPercent > 0.25 ? '#ffaa00' : '#ff0000';
+            ctx.fillRect(pos.x - barWidth/2, barY, barWidth * hpPercent, barHeight);
+
+            // Name
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 10px Arial';
+            ctx.fillText(unit.name, pos.x, barY - 8);
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            for (let y = 0; y < GRID_SIZE; y++) {
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    drawTile(gameState.grid[y][x]);
+                }
+            }
+
+            // Draw units (sorted by position for proper overlap)
+            const allUnits = [...gameState.playerUnits, ...gameState.enemyUnits]
+                .filter(u => u.alive)
+                .sort((a, b) => (a.gridX + a.gridY) - (b.gridX + b.gridY));
+
+            allUnits.forEach(unit => drawUnit(unit));
+        }
+
+        // UI functions
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            indicator.textContent = gameState.phase === 'player_turn' ? 'YOUR TURN' : 'ENEMY TURN';
+            indicator.style.color = gameState.phase === 'player_turn' ? '#00ff88' : '#ff4444';
+        }
+
+        function updateUnitStatusPanel() {
+            const panel = document.getElementById('unitStatusPanel');
+            panel.innerHTML = '';
+
+            gameState.playerUnits.forEach(unit => {
+                const statusDiv = document.createElement('div');
+                statusDiv.className = 'unit-status';
+
+                const portrait = document.createElement('div');
+                portrait.className = 'unit-portrait';
+                if (gameState.selectedUnit === unit) portrait.classList.add('selected');
+                if (unit.hasMoved && unit.hasActed) portrait.classList.add('done');
+                portrait.textContent = unit.icon;
+                portrait.onclick = () => selectUnit(unit);
+
+                const info = document.createElement('div');
+                info.className = 'unit-info';
+                info.innerHTML = `
+                    <div class="unit-name">${unit.name}</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill hp-bar" style="width: ${(unit.hp/unit.maxHp)*100}%"></div>
+                        <div class="stat-text">HP: ${unit.hp}/${unit.maxHp}</div>
+                    </div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill mp-bar" style="width: ${(unit.mp/unit.maxMp)*100}%"></div>
+                        <div class="stat-text">MP: ${unit.mp}/${unit.maxMp}</div>
+                    </div>
+                `;
+
+                statusDiv.appendChild(portrait);
+                statusDiv.appendChild(info);
+                panel.appendChild(statusDiv);
+            });
+        }
+
+        function showActionMenu(unit) {
+            const menu = document.getElementById('actionMenu');
+            const buttonsDiv = document.getElementById('actionButtons');
+            buttonsDiv.innerHTML = '';
+
+            // Move button
+            if (!unit.hasMoved) {
+                const moveBtn = document.createElement('button');
+                moveBtn.className = 'action-btn';
+                moveBtn.textContent = 'Move';
+                moveBtn.onclick = () => enterMoveMode(unit);
+                buttonsDiv.appendChild(moveBtn);
+            }
+
+            // Attack buttons
+            if (!unit.hasActed) {
+                unit.skills.forEach(skill => {
+                    const btn = document.createElement('button');
+                    btn.className = 'action-btn';
+                    if (unit.mp < skill.mpCost) btn.classList.add('disabled');
+
+                    btn.innerHTML = `${skill.name} <span class="mp-cost">${skill.mpCost ? skill.mpCost + ' MP' : ''}</span>`;
+                    btn.onclick = () => {
+                        if (unit.mp >= skill.mpCost) {
+                            enterAttackMode(unit, skill);
+                        }
+                    };
+                    buttonsDiv.appendChild(btn);
+                });
+            }
+
+            // Wait button
+            const waitBtn = document.createElement('button');
+            waitBtn.className = 'action-btn';
+            waitBtn.textContent = 'Wait';
+            waitBtn.onclick = () => endUnitTurn(unit);
+            buttonsDiv.appendChild(waitBtn);
+
+            menu.style.display = 'block';
+        }
+
+        function hideActionMenu() {
+            document.getElementById('actionMenu').style.display = 'none';
+        }
+
+        function showNotification(text, duration = 1500) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = text;
+            document.body.appendChild(notif);
+
+            setTimeout(() => {
+                notif.style.transition = 'opacity 0.5s';
+                notif.style.opacity = '0';
+                setTimeout(() => notif.remove(), 500);
+            }, duration);
+        }
+
+        function showDamageNumber(x, y, amount, isHeal = false) {
+            const pos = gridToScreen(x, y);
+            const num = document.createElement('div');
+            num.className = isHeal ? 'heal-number' : 'damage-number';
+            num.textContent = (isHeal ? '+' : '-') + amount;
+            num.style.left = pos.x + 'px';
+            num.style.top = (pos.y - 40) + 'px';
+            document.body.appendChild(num);
+
+            setTimeout(() => num.remove(), 1000);
+        }
+
+        // Photo gallery functions
+        function initPhotoGallery() {
+            const grid = document.getElementById('photoGrid');
+            grid.innerHTML = '';
+
+            PHOTO_COLLECTION.forEach((url, i) => {
+                const slot = document.createElement('div');
+                slot.className = 'photo-slot locked';
+                slot.dataset.index = i;
+                slot.dataset.url = url;
+                grid.appendChild(slot);
+            });
+
+            updatePhotoGallery();
+        }
+
+        function updatePhotoGallery() {
+            const slots = document.querySelectorAll('.photo-slot');
+            gameState.unlockedPhotos.forEach((url, i) => {
+                const slot = slots[i];
+                slot.classList.remove('locked');
+                slot.style.backgroundImage = `url(${url})`;
+                slot.onclick = () => showPhotoModal(url);
+            });
+
+            document.querySelector('#photoGallery h3').textContent =
+                `Photos: ${gameState.unlockedPhotos.length}/${PHOTO_COLLECTION.length}`;
+        }
+
+        function unlockPhoto() {
+            const nextIndex = gameState.unlockedPhotos.length;
+            if (nextIndex < PHOTO_COLLECTION.length) {
+                const url = PHOTO_COLLECTION[nextIndex];
+                gameState.unlockedPhotos.push(url);
+                updatePhotoGallery();
+
+                setTimeout(() => {
+                    showPhotoUnlockAnimation(url);
+                }, 1000);
+            }
+        }
+
+        function showPhotoUnlockAnimation(url) {
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0; left: 0;
+                width: 100vw; height: 100vh;
+                background: rgba(0, 0, 0, 0.95);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+            `;
+
+            const title = document.createElement('h2');
+            title.textContent = '🎉 New Photo Unlocked!';
+            title.style.cssText = 'color: #00ff88; font-size: 36px; margin-bottom: 30px;';
+
+            const img = document.createElement('img');
+            img.src = url;
+            img.style.cssText = `
+                max-width: 500px;
+                max-height: 500px;
+                border: 5px solid #00ff88;
+                border-radius: 10px;
+                box-shadow: 0 0 30px rgba(0, 255, 136, 0.5);
+            `;
+
+            const btn = document.createElement('button');
+            btn.textContent = 'Continue';
+            btn.className = 'game-btn';
+            btn.onclick = () => overlay.remove();
+
+            overlay.appendChild(title);
+            overlay.appendChild(img);
+            overlay.appendChild(btn);
+            document.body.appendChild(overlay);
+        }
+
+        function showPhotoModal(url) {
+            document.getElementById('modalImage').src = url;
+            document.getElementById('photoModal').style.display = 'flex';
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+
+        // Game actions
+        function selectUnit(unit) {
+            if (gameState.phase !== 'player_turn' || !unit.alive || unit.team !== 'player') return;
+            if (gameState.animating) return;
+
+            gameState.selectedUnit = unit;
+            gameState.currentAction = null;
+            clearHighlights();
+            hideActionMenu();
+            showActionMenu(unit);
+            updateUnitStatusPanel();
+            render();
+        }
+
+        function enterMoveMode(unit) {
+            gameState.currentAction = 'move';
+            const reachable = calculateMovementRange(unit);
+            highlightTiles(reachable, 'move');
+            hideActionMenu();
+            render();
+        }
+
+        function enterAttackMode(unit, skill) {
+            gameState.currentAction = 'attack';
+            gameState.currentSkill = skill;
+            const targets = calculateAttackRange(unit, skill);
+            highlightTiles(targets, skill.type === 'attack' ? 'attack' : 'skill');
+            hideActionMenu();
+            render();
+        }
+
+        function moveUnitTo(unit, targetX, targetY) {
+            gameState.animating = true;
+            const startX = unit.gridX;
+            const startY = unit.gridY;
+            const steps = 15;
+            let step = 0;
+
+            const interval = setInterval(() => {
+                step++;
+                const progress = step / steps;
+
+                unit.gridX = startX + (targetX - startX) * progress;
+                unit.gridY = startY + (targetY - startY) * progress;
+
+                render();
+
+                if (step >= steps) {
+                    clearInterval(interval);
+                    unit.gridX = targetX;
+                    unit.gridY = targetY;
+                    unit.hasMoved = true;
+                    gameState.animating = false;
+                    clearHighlights();
+                    showActionMenu(unit);
+                    updateUnitStatusPanel();
+                    render();
+                }
+            }, 30);
+        }
+
+        function applySkill(skill, caster, targetX, targetY) {
+            gameState.animating = true;
+
+            setTimeout(() => {
+                if (skill.type === 'area') {
+                    const affected = getUnitsInRadius(targetX, targetY, skill.areaRadius);
+                    affected.forEach(unit => {
+                        if (unit.team !== caster.team) {
+                            const damage = caster.attack + skill.damage;
+                            const actualDamage = unit.takeDamage(damage);
+                            showDamageNumber(unit.gridX, unit.gridY, actualDamage, false);
+                        }
+                    });
+                } else if (skill.type === 'attack') {
+                    const target = getUnitAt(targetX, targetY);
+                    if (target && target.team !== caster.team) {
+                        const damage = caster.attack + skill.damage;
+                        const actualDamage = target.takeDamage(damage);
+                        showDamageNumber(targetX, targetY, actualDamage, false);
+                    }
+                } else if (skill.type === 'heal') {
+                    const target = getUnitAt(targetX, targetY);
+                    if (target && target.team === caster.team) {
+                        const actualHeal = target.heal(skill.healing);
+                        showDamageNumber(targetX, targetY, actualHeal, true);
+                    }
+                }
+
+                caster.mp -= skill.mpCost;
+                caster.hasActed = true;
+
+                setTimeout(() => {
+                    gameState.animating = false;
+                    clearHighlights();
+                    checkBattleEnd();
+                    updateUnitStatusPanel();
+                    render();
+
+                    if (gameState.phase === 'player_turn') {
+                        checkPlayerTurnEnd();
+                    }
+                }, 500);
+            }, 300);
+        }
+
+        function endUnitTurn(unit) {
+            unit.hasMoved = true;
+            unit.hasActed = true;
+            gameState.selectedUnit = null;
+            gameState.currentAction = null;
+            clearHighlights();
+            hideActionMenu();
+            updateUnitStatusPanel();
+            checkPlayerTurnEnd();
+            render();
+        }
+
+        function checkPlayerTurnEnd() {
+            const allDone = gameState.playerUnits.every(u => !u.alive || (u.hasMoved && u.hasActed));
+            if (allDone) {
+                setTimeout(() => startEnemyTurn(), 1000);
+            }
+        }
+
+        function startEnemyTurn() {
+            gameState.phase = 'enemy_turn';
+            gameState.selectedUnit = null;
+            clearHighlights();
+            hideActionMenu();
+            updateTurnIndicator();
+
+            gameState.enemyUnits.forEach(u => u.resetTurn());
+
+            showNotification('Enemy Turn', 1000);
+
+            setTimeout(() => executeEnemyTurn(), 1500);
+        }
+
+        function executeEnemyTurn() {
+            const enemies = gameState.enemyUnits.filter(e => e.alive);
+            let index = 0;
+
+            function processNext() {
+                if (index >= enemies.length) {
+                    startPlayerTurn();
+                    return;
+                }
+
+                const enemy = enemies[index];
+                executeEnemyAI(enemy, () => {
+                    index++;
+                    setTimeout(processNext, 800);
+                });
+            }
+
+            processNext();
+        }
+
+        function executeEnemyAI(enemy, callback) {
+            const players = gameState.playerUnits.filter(p => p.alive);
+            if (players.length === 0) {
+                callback();
+                return;
+            }
+
+            // Find nearest player
+            let nearestPlayer = null;
+            let minDist = Infinity;
+            players.forEach(p => {
+                const dist = manhattanDistance(enemy.gridX, enemy.gridY, p.gridX, p.gridY);
+                if (dist < minDist) {
+                    minDist = dist;
+                    nearestPlayer = p;
+                }
+            });
+
+            // Attack if in range
+            if (minDist <= 1 && !enemy.hasActed) {
+                gameState.animating = true;
+                setTimeout(() => {
+                    const damage = enemy.attack + SKILLS.basicAttack.damage;
+                    const actualDamage = nearestPlayer.takeDamage(damage);
+                    showDamageNumber(nearestPlayer.gridX, nearestPlayer.gridY, actualDamage, false);
+                    enemy.hasActed = true;
+
+                    setTimeout(() => {
+                        gameState.animating = false;
+                        checkBattleEnd();
+                        updateUnitStatusPanel();
+                        render();
+                        callback();
+                    }, 500);
+                }, 300);
+            } else if (!enemy.hasMoved) {
+                // Move toward player
+                const moveRange = calculateMovementRange(enemy);
+                if (moveRange.length > 0) {
+                    // Find closest tile to player
+                    let bestTile = moveRange[0];
+                    let bestDist = manhattanDistance(bestTile.x, bestTile.y, nearestPlayer.gridX, nearestPlayer.gridY);
+
+                    moveRange.forEach(tile => {
+                        const dist = manhattanDistance(tile.x, tile.y, nearestPlayer.gridX, nearestPlayer.gridY);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestTile = tile;
+                        }
+                    });
+
+                    moveUnitTo(enemy, bestTile.x, bestTile.y);
+                    setTimeout(callback, 500);
+                } else {
+                    callback();
+                }
+            } else {
+                callback();
+            }
+        }
+
+        function startPlayerTurn() {
+            gameState.phase = 'player_turn';
+            gameState.turn++;
+            gameState.playerUnits.forEach(u => u.resetTurn());
+            updateTurnIndicator();
+            updateUnitStatusPanel();
+            showNotification('Your Turn', 1000);
+            render();
+        }
+
+        function checkBattleEnd() {
+            const playersAlive = gameState.playerUnits.some(u => u.alive);
+            const enemiesAlive = gameState.enemyUnits.some(u => u.alive);
+
+            if (!enemiesAlive) {
+                victory();
+            } else if (!playersAlive) {
+                defeat();
+            }
+        }
+
+        function victory() {
+            gameState.phase = 'victory';
+            hideActionMenu();
+            unlockPhoto();
+            document.getElementById('victoryScreen').style.display = 'flex';
+        }
+
+        function defeat() {
+            gameState.phase = 'defeat';
+            hideActionMenu();
+            document.getElementById('defeatScreen').style.display = 'flex';
+        }
+
+        // Canvas click handler
+        canvas.addEventListener('click', (e) => {
+            if (gameState.phase !== 'player_turn' || gameState.animating) return;
+
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+            const gridPos = screenToGrid(clickX, clickY);
+
+            if (!isValidTile(gridPos.x, gridPos.y)) return;
+
+            const clickedUnit = getUnitAt(gridPos.x, gridPos.y);
+            const tile = getTile(gridPos.x, gridPos.y);
+
+            if (gameState.currentAction === 'move' && tile.highlighted === 'move') {
+                moveUnitTo(gameState.selectedUnit, gridPos.x, gridPos.y);
+                gameState.currentAction = null;
+            } else if (gameState.currentAction === 'attack' && (tile.highlighted === 'attack' || tile.highlighted === 'skill')) {
+                const validTarget = gameState.currentSkill.type === 'heal'
+                    ? clickedUnit && clickedUnit.team === 'player'
+                    : clickedUnit && clickedUnit.team === 'enemy';
+
+                if (validTarget || gameState.currentSkill.type === 'area') {
+                    applySkill(gameState.currentSkill, gameState.selectedUnit, gridPos.x, gridPos.y);
+                    gameState.currentAction = null;
+                    gameState.currentSkill = null;
+                }
+            } else if (clickedUnit && clickedUnit.team === 'player') {
+                selectUnit(clickedUnit);
+            }
+        });
+
+        // Canvas hover handler
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const mouseX = e.clientX - rect.left;
+            const mouseY = e.clientY - rect.top;
+            const gridPos = screenToGrid(mouseX, mouseY);
+
+            if (isValidTile(gridPos.x, gridPos.y)) {
+                gameState.hoveredTile = {x: gridPos.x, y: gridPos.y};
+            } else {
+                gameState.hoveredTile = null;
+            }
+
+            render();
+        });
+
+        // Initialize game
+        function initBattle() {
+            // Create grid
+            gameState.grid = [];
+            for (let y = 0; y < GRID_SIZE; y++) {
+                gameState.grid[y] = [];
+                for (let x = 0; x < GRID_SIZE; x++) {
+                    gameState.grid[y][x] = new GridTile(x, y);
+                }
+            }
+
+            // Create player units
+            gameState.playerUnits = [
+                new Unit('Warrior', 'player', 1, 2, [SKILLS.basicAttack, SKILLS.powerSlash], '⚔️'),
+                new Unit('Mage', 'player', 0, 3, [SKILLS.basicAttack, SKILLS.areaBlast], '🔮'),
+                new Unit('Healer', 'player', 1, 4, [SKILLS.basicAttack, SKILLS.heal], '✨')
+            ];
+
+            // Create enemy units
+            gameState.enemyUnits = [
+                new Unit('Goblin', 'enemy', 4, 2, [SKILLS.basicAttack], '👹'),
+                new Unit('Orc', 'enemy', 5, 3, [SKILLS.basicAttack], '👺'),
+                new Unit('Troll', 'enemy', 4, 4, [SKILLS.basicAttack, SKILLS.powerSlash], '👿')
+            ];
+
+            gameState.phase = 'player_turn';
+            gameState.turn = 1;
+            gameState.selectedUnit = null;
+            gameState.battleNumber++;
+
+            updateTurnIndicator();
+            updateUnitStatusPanel();
+            render();
+        }
+
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameState.battleNumber = 0;
+            gameState.unlockedPhotos = [];
+            initPhotoGallery();
+            initBattle();
+            showNotification('Battle Start!', 1500);
+        }
+
+        function nextBattle() {
+            document.getElementById('victoryScreen').style.display = 'none';
+
+            if (gameState.battleNumber >= 5) {
+                alert('축하합니다! 모든 전투를 완료하고 모든 사진을 획득했습니다!');
+                restartGame();
+            } else {
+                initBattle();
+                showNotification('Next Battle!', 1500);
+            }
+        }
+
+        function restartGame() {
+            document.getElementById('defeatScreen').style.display = 'none';
+            document.getElementById('victoryScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+        }
+
+        // Game loop
+        function gameLoop() {
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start game loop
+        gameLoop();
+    </script>
+</body>
+</html>

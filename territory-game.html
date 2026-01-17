@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>땅따먹기 게임 - Territory Conquer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: white;
+        }
+
+        #gameContainer {
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 4px solid #00ffaa;
+            box-shadow: 0 0 20px rgba(0, 255, 170, 0.5);
+            display: block;
+        }
+
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #00ffaa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hud-item {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .lives {
+            color: #ff4444;
+        }
+
+        .level {
+            color: #00ffaa;
+        }
+
+        .percent {
+            color: #ffaa00;
+        }
+
+        #progressBar {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #00ffaa;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #progressFill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffaa, #00ff00);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #000;
+        }
+
+        #photoGallery {
+            position: absolute;
+            top: 10px;
+            right: -220px;
+            width: 200px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #00ffaa;
+        }
+
+        #photoGallery h3 {
+            margin-bottom: 10px;
+            color: #00ffaa;
+        }
+
+        .photo-slot {
+            width: 80px;
+            height: 80px;
+            margin: 8px;
+            border: 2px solid #00ffaa;
+            border-radius: 5px;
+            display: inline-block;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .photo-slot:hover {
+            transform: scale(1.1);
+        }
+
+        .photo-slot.locked {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #666;
+            position: relative;
+        }
+
+        .photo-slot.locked::after {
+            content: '🔒';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30px;
+        }
+
+        #startScreen, #victoryScreen, #gameOverScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        #startScreen h1 {
+            font-size: 48px;
+            color: #00ffaa;
+            margin-bottom: 30px;
+            text-shadow: 0 0 20px rgba(0, 255, 170, 0.8);
+        }
+
+        #startScreen p {
+            font-size: 18px;
+            margin: 8px 0;
+            color: #ccc;
+            text-align: center;
+        }
+
+        .game-btn {
+            background: #00ffaa;
+            color: #000;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        .game-btn:hover {
+            background: #00dd88;
+            transform: scale(1.05);
+        }
+
+        #victoryScreen {
+            display: none;
+        }
+
+        #victoryScreen h2 {
+            font-size: 56px;
+            color: #00ffaa;
+            margin-bottom: 20px;
+        }
+
+        #gameOverScreen {
+            display: none;
+        }
+
+        #gameOverScreen h2 {
+            font-size: 56px;
+            color: #ff4444;
+            margin-bottom: 20px;
+        }
+
+        #photoModal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        #photoModal img {
+            max-width: 80%;
+            max-height: 80%;
+            border: 5px solid #00ffaa;
+            border-radius: 10px;
+        }
+
+        #photoModal .close {
+            position: absolute;
+            top: 30px;
+            right: 50px;
+            font-size: 50px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .instructions {
+            max-width: 600px;
+            padding: 20px;
+            background: rgba(0, 255, 170, 0.1);
+            border: 2px solid #00ffaa;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .instructions ul {
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        .instructions li {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <div id="hud">
+            <div class="hud-item lives">Lives: <span id="livesCount">3</span></div>
+            <div class="hud-item level">Level: <span id="levelCount">1</span></div>
+            <div class="hud-item percent">Captured: <span id="percentCount">0</span>%</div>
+        </div>
+
+        <div id="progressBar">
+            <div id="progressFill">0%</div>
+        </div>
+
+        <div id="photoGallery">
+            <h3>Photos: <span id="photoCount">0/5</span></h3>
+            <div id="photoGrid"></div>
+        </div>
+
+        <div id="startScreen">
+            <h1>🎮 땅따먹기 게임</h1>
+            <div class="instructions">
+                <h3>게임 방법</h3>
+                <ul>
+                    <li>⌨️ 방향키 또는 WASD로 이동</li>
+                    <li>🎨 파란 영역이 안전한 땅</li>
+                    <li>📏 검은 영역으로 나가면 선이 그어짐</li>
+                    <li>🔄 다시 파란 땅으로 돌아오면 영역 점령!</li>
+                    <li>📸 점령한 땅에서 사진이 드러남</li>
+                    <li>⚠️ 선을 그리는 중 적에 닿으면 사망</li>
+                    <li>🎯 목표: 70% 이상 점령</li>
+                </ul>
+            </div>
+            <button class="game-btn" onclick="startGame()">게임 시작</button>
+        </div>
+
+        <div id="victoryScreen">
+            <h2>🎉 LEVEL CLEAR!</h2>
+            <p style="font-size: 24px; margin: 20px 0;">사진을 획득했습니다!</p>
+            <p id="victoryPercent"></p>
+            <button class="game-btn" onclick="nextLevel()">다음 레벨</button>
+        </div>
+
+        <div id="gameOverScreen">
+            <h2>💀 GAME OVER</h2>
+            <p style="font-size: 20px; margin: 20px 0;">생명이 모두 소진되었습니다</p>
+            <button class="game-btn" onclick="restartLevel()">다시 시작</button>
+            <button class="game-btn" onclick="backToMenu()">메뉴로</button>
+        </div>
+
+        <div id="photoModal">
+            <span class="close" onclick="closePhotoModal()">&times;</span>
+            <img id="modalImage" src="" alt="Photo">
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const CANVAS_WIDTH = 800;
+        const CANVAS_HEIGHT = 600;
+        const GRID_WIDTH = 400;  // Lower resolution for performance
+        const GRID_HEIGHT = 300;
+        const SCALE = CANVAS_WIDTH / GRID_WIDTH;
+
+        // Photo collection
+        const PHOTOS = [
+            'https://picsum.photos/800/600?random=1',
+            'https://picsum.photos/800/600?random=2',
+            'https://picsum.photos/800/600?random=3',
+            'https://picsum.photos/800/600?random=4',
+            'https://picsum.photos/800/600?random=5'
+        ];
+
+        // Game state
+        let gameState = {
+            phase: 'menu',
+            level: 1,
+            lives: 3,
+            territory: [],
+            tempTerritory: [],
+            capturedCount: 0,
+            totalPixels: 0,
+            player: null,
+            enemies: [],
+            currentPhoto: null,
+            unlockedPhotos: [],
+            keys: {}
+        };
+
+        // Player class
+        class Player {
+            constructor() {
+                this.x = GRID_WIDTH / 2;
+                this.y = GRID_HEIGHT - 20;
+                this.size = 8;
+                this.speed = 2;
+                this.drawing = false;
+                this.path = [];
+                this.invincible = false;
+                this.invincibleTime = 0;
+            }
+
+            update() {
+                if (gameState.phase !== 'playing') return;
+
+                const oldX = this.x;
+                const oldY = this.y;
+
+                // Movement
+                if (gameState.keys['w'] || gameState.keys['W'] || gameState.keys['ArrowUp']) {
+                    this.y -= this.speed;
+                }
+                if (gameState.keys['s'] || gameState.keys['S'] || gameState.keys['ArrowDown']) {
+                    this.y += this.speed;
+                }
+                if (gameState.keys['a'] || gameState.keys['A'] || gameState.keys['ArrowLeft']) {
+                    this.x -= this.speed;
+                }
+                if (gameState.keys['d'] || gameState.keys['D'] || gameState.keys['ArrowRight']) {
+                    this.x += this.speed;
+                }
+
+                // Boundary check
+                this.x = Math.max(this.size, Math.min(GRID_WIDTH - this.size, this.x));
+                this.y = Math.max(this.size, Math.min(GRID_HEIGHT - this.size, this.y));
+
+                // Check if moved
+                if (this.x !== oldX || this.y !== oldY) {
+                    this.checkTerritory();
+                }
+
+                // Update invincibility
+                if (this.invincible) {
+                    this.invincibleTime--;
+                    if (this.invincibleTime <= 0) {
+                        this.invincible = false;
+                    }
+                }
+            }
+
+            checkTerritory() {
+                const gridX = Math.floor(this.x);
+                const gridY = Math.floor(this.y);
+
+                if (gridX < 0 || gridX >= GRID_WIDTH || gridY < 0 || gridY >= GRID_HEIGHT) return;
+
+                const currentTile = gameState.territory[gridY][gridX];
+
+                if (!this.drawing && currentTile === 0) {
+                    // Entering uncaptured territory - start drawing
+                    this.drawing = true;
+                    this.path = [{x: gridX, y: gridY}];
+                } else if (this.drawing) {
+                    // Continue drawing
+                    this.path.push({x: gridX, y: gridY});
+
+                    // Check if returned to safe territory
+                    if (currentTile === 1) {
+                        this.completePath();
+                    }
+                }
+            }
+
+            completePath() {
+                if (this.path.length < 3) {
+                    this.drawing = false;
+                    this.path = [];
+                    return;
+                }
+
+                console.log('🎯 Completing path, length:', this.path.length);
+                console.log('Path start:', this.path[0], 'end:', this.path[this.path.length - 1]);
+
+                // Mark path on territory (두껍게 그려서 확실히 벽 역할)
+                for (let i = 0; i < this.path.length; i++) {
+                    const point = this.path[i];
+
+                    // 현재 점과 주변 픽셀 마킹 (3x3 영역)
+                    for (let dy = -1; dy <= 1; dy++) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            const x = point.x + dx;
+                            const y = point.y + dy;
+                            if (y >= 0 && y < GRID_HEIGHT && x >= 0 && x < GRID_WIDTH) {
+                                gameState.tempTerritory[y][x] = 2;
+                            }
+                        }
+                    }
+
+                    // 점들 사이 보간 (연결)
+                    if (i > 0) {
+                        const prevPoint = this.path[i - 1];
+                        drawLine(prevPoint.x, prevPoint.y, point.x, point.y);
+                    }
+                }
+
+                // Capture territory
+                captureTerritory();
+
+                this.drawing = false;
+                this.path = [];
+            }
+
+            draw() {
+                ctx.save();
+
+                // Draw path if drawing
+                if (this.drawing && this.path.length > 1) {
+                    ctx.strokeStyle = '#ff0000';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(this.path[0].x * SCALE, this.path[0].y * SCALE);
+                    for (let i = 1; i < this.path.length; i++) {
+                        ctx.lineTo(this.path[i].x * SCALE, this.path[i].y * SCALE);
+                    }
+                    ctx.stroke();
+                }
+
+                // Draw player (checkered ball)
+                const drawX = this.x * SCALE;
+                const drawY = this.y * SCALE;
+                const drawSize = this.size * SCALE;
+
+                // Invincibility flashing
+                if (!this.invincible || Math.floor(this.invincibleTime / 10) % 2 === 0) {
+                    // Outer circle (yellow/white)
+                    ctx.fillStyle = '#ffff00';
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, drawSize, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Inner checkered pattern
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, drawSize - 2, 0, Math.PI * 2);
+                    ctx.clip();
+
+                    const checks = 4;
+                    const checkSize = (drawSize * 2) / checks;
+                    ctx.fillStyle = '#000000';
+                    for (let i = 0; i < checks; i++) {
+                        for (let j = 0; j < checks; j++) {
+                            if ((i + j) % 2 === 1) {
+                                ctx.fillRect(
+                                    drawX - drawSize + i * checkSize,
+                                    drawY - drawSize + j * checkSize,
+                                    checkSize,
+                                    checkSize
+                                );
+                            }
+                        }
+                    }
+                    ctx.restore();
+
+                    // Border
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, drawSize, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            die() {
+                if (this.invincible) return;
+
+                gameState.lives--;
+                updateHUD();
+
+                if (gameState.lives <= 0) {
+                    gameOver();
+                } else {
+                    this.respawn();
+                }
+            }
+
+            respawn() {
+                this.x = GRID_WIDTH / 2;
+                this.y = GRID_HEIGHT - 20;
+                this.drawing = false;
+                this.path = [];
+                this.invincible = true;
+                this.invincibleTime = 120; // 2 seconds at 60fps
+
+                // Clear any drawn path
+                for (let y = 0; y < GRID_HEIGHT; y++) {
+                    for (let x = 0; x < GRID_WIDTH; x++) {
+                        if (gameState.tempTerritory[y][x] === 2) {
+                            gameState.tempTerritory[y][x] = 0;
+                        }
+                    }
+                }
+            }
+        }
+
+        // Enemy class
+        class Enemy {
+            constructor(x, y, vx, vy, color) {
+                this.x = x;
+                this.y = y;
+                this.vx = vx;
+                this.vy = vy;
+                this.size = 10;
+                this.color = color;
+            }
+
+            update() {
+                // Move
+                const nextX = this.x + this.vx;
+                const nextY = this.y + this.vy;
+
+                // Check wall collision
+                if (nextX - this.size < 0 || nextX + this.size > GRID_WIDTH) {
+                    this.vx = -this.vx;
+                }
+                if (nextY - this.size < 0 || nextY + this.size > GRID_HEIGHT) {
+                    this.vy = -this.vy;
+                }
+
+                // Check territory collision
+                const checkX = Math.floor(nextX);
+                const checkY = Math.floor(nextY);
+
+                if (checkX >= 0 && checkX < GRID_WIDTH && checkY >= 0 && checkY < GRID_HEIGHT) {
+                    if (gameState.territory[checkY][checkX] === 1) {
+                        // Hit captured territory - bounce
+                        // Determine which axis to reflect
+                        const currentX = Math.floor(this.x);
+                        const currentY = Math.floor(this.y);
+
+                        if (currentX !== checkX && gameState.territory[currentY][checkX] === 1) {
+                            this.vx = -this.vx;
+                        }
+                        if (currentY !== checkY && gameState.territory[checkY][currentX] === 1) {
+                            this.vy = -this.vy;
+                        }
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+
+                // Check collision with player path
+                if (gameState.player && gameState.player.drawing) {
+                    this.checkPathCollision();
+                }
+            }
+
+            checkPathCollision() {
+                const path = gameState.player.path;
+                for (let point of path) {
+                    const dist = Math.hypot(this.x - point.x, this.y - point.y);
+                    if (dist < this.size + 2) {
+                        gameState.player.die();
+                        break;
+                    }
+                }
+            }
+
+            draw() {
+                ctx.save();
+
+                const drawX = this.x * SCALE;
+                const drawY = this.y * SCALE;
+                const drawSize = this.size * SCALE;
+
+                // Draw triangle
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.moveTo(drawX, drawY - drawSize);
+                ctx.lineTo(drawX - drawSize * 0.866, drawY + drawSize * 0.5);
+                ctx.lineTo(drawX + drawSize * 0.866, drawY + drawSize * 0.5);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        // Helper: Draw line between two points (Bresenham algorithm)
+        function drawLine(x0, y0, x1, y1) {
+            const dx = Math.abs(x1 - x0);
+            const dy = Math.abs(y1 - y0);
+            const sx = x0 < x1 ? 1 : -1;
+            const sy = y0 < y1 ? 1 : -1;
+            let err = dx - dy;
+
+            while (true) {
+                // 현재 점과 주변 마킹 (두껍게)
+                for (let dy = -1; dy <= 1; dy++) {
+                    for (let dx = -1; dx <= 1; dx++) {
+                        const x = x0 + dx;
+                        const y = y0 + dy;
+                        if (y >= 0 && y < GRID_HEIGHT && x >= 0 && x < GRID_WIDTH) {
+                            gameState.tempTerritory[y][x] = 2;
+                        }
+                    }
+                }
+
+                if (x0 === x1 && y0 === y1) break;
+
+                const e2 = 2 * err;
+                if (e2 > -dy) {
+                    err -= dy;
+                    x0 += sx;
+                }
+                if (e2 < dx) {
+                    err += dx;
+                    y0 += sy;
+                }
+            }
+        }
+
+        // Territory capture algorithm (improved)
+        function captureTerritory() {
+            console.log('📍 captureTerritory called');
+
+            // Create temporary copy with path marked
+            const temp = gameState.tempTerritory.map(row => [...row]);
+
+            // 중요: 선을 먼저 captured territory로 바꿔서 벽 역할 하도록!
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (temp[y][x] === 2) {
+                        temp[y][x] = 1; // 선을 벽으로
+                    }
+                }
+            }
+
+            // Find all separate regions of uncaptured territory
+            const regions = [];
+            const visited = Array(GRID_HEIGHT).fill(null).map(() => Array(GRID_WIDTH).fill(false));
+
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (temp[y][x] === 0 && !visited[y][x]) {
+                        // Found new region - flood fill to find all connected pixels
+                        const region = floodFillRegion(temp, x, y, visited);
+                        if (region.length > 0) {
+                            regions.push(region);
+                        }
+                    }
+                }
+            }
+
+            console.log('🗺️ Found regions:', regions.length);
+
+            // For each region, check if it has enemies
+            let capturedCount = 0;
+            regions.forEach((region, i) => {
+                const hasEnemy = gameState.enemies.some(enemy => {
+                    const ex = Math.floor(enemy.x);
+                    const ey = Math.floor(enemy.y);
+                    return region.some(pos => pos.x === ex && pos.y === ey);
+                });
+
+                console.log(`Region ${i}: size=${region.length}, hasEnemy=${hasEnemy}`);
+
+                // Capture region if it has no enemies
+                if (!hasEnemy) {
+                    region.forEach(pos => {
+                        gameState.territory[pos.y][pos.x] = 1;
+                        gameState.tempTerritory[pos.y][pos.x] = 1;
+                    });
+                    capturedCount += region.length;
+                }
+            });
+
+            // Also capture the path (line) itself - 선도 점령 영역으로
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (gameState.tempTerritory[y][x] === 2) {
+                        gameState.territory[y][x] = 1;
+                        gameState.tempTerritory[y][x] = 1;
+                        capturedCount++;
+                    }
+                }
+            }
+
+            console.log('✅ Newly captured pixels:', capturedCount);
+
+            calculateCapturePercent();
+
+            // 영역 변경 시에만 캔버스 업데이트 (최적화 포인트!)
+            updateTerritoryCanvas();
+            console.log('🎨 Territory canvas updated');
+        }
+
+        // Flood fill to find all pixels in a region
+        function floodFillRegion(grid, startX, startY, visited) {
+            const region = [];
+            const queue = [{x: startX, y: startY}];
+
+            while (queue.length > 0) {
+                const {x, y} = queue.shift();
+
+                if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) continue;
+                if (visited[y][x]) continue;
+                if (grid[y][x] !== 0) continue; // Only fill uncaptured areas
+
+                visited[y][x] = true;
+                region.push({x, y});
+
+                queue.push({x: x + 1, y});
+                queue.push({x: x - 1, y});
+                queue.push({x, y: y + 1});
+                queue.push({x, y: y - 1});
+            }
+
+            return region;
+        }
+
+        // Flood fill algorithm
+        function floodFill(grid, startX, startY, targetValue, fillValue) {
+            const queue = [{x: startX, y: startY}];
+            const visited = new Set();
+
+            while (queue.length > 0) {
+                const {x, y} = queue.shift();
+                const key = `${x},${y}`;
+
+                if (visited.has(key)) continue;
+                if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) continue;
+                if (grid[y][x] !== targetValue) continue;
+
+                visited.add(key);
+                grid[y][x] = fillValue;
+
+                queue.push({x: x + 1, y});
+                queue.push({x: x - 1, y});
+                queue.push({x, y: y + 1});
+                queue.push({x, y: y - 1});
+            }
+        }
+
+        // Calculate capture percentage
+        function calculateCapturePercent() {
+            let captured = 0;
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (gameState.territory[y][x] === 1) {
+                        captured++;
+                    }
+                }
+            }
+
+            gameState.capturedCount = captured;
+            const percent = Math.floor((captured / gameState.totalPixels) * 100);
+
+            updateHUD();
+
+            // Check win condition
+            if (percent >= 70) {
+                victory();
+            }
+        }
+
+        // Update HUD
+        function updateHUD() {
+            document.getElementById('livesCount').textContent = gameState.lives;
+            document.getElementById('levelCount').textContent = gameState.level;
+
+            const percent = Math.floor((gameState.capturedCount / gameState.totalPixels) * 100);
+            document.getElementById('percentCount').textContent = percent;
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('progressFill').textContent = percent + '%';
+        }
+
+        // Offscreen canvas for territory mask (캐싱용 - 영역 캡처 시에만 업데이트)
+        let territoryCanvas = null;
+        let territoryCtx = null;
+
+        function updateTerritoryCanvas() {
+            // 캔버스 초기화
+            if (!territoryCanvas) {
+                territoryCanvas = document.createElement('canvas');
+                territoryCanvas.width = CANVAS_WIDTH;
+                territoryCanvas.height = CANVAS_HEIGHT;
+                territoryCtx = territoryCanvas.getContext('2d');
+            }
+
+            // 캔버스 클리어
+            territoryCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            // 점령된 영역만 그리기 (한 번만!)
+            territoryCtx.fillStyle = '#0066ff';
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    if (gameState.territory[y] && gameState.territory[y][x] === 1) {
+                        territoryCtx.fillRect(x * SCALE, y * SCALE, SCALE, SCALE);
+                    }
+                }
+            }
+        }
+
+        // Render game (단순하고 효율적)
+        function render() {
+            // 1. 검은 배경
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+
+            // 2. 점령된 영역 그리기 (미리 캐싱된 캔버스 사용 - 루프 없음!)
+            if (territoryCanvas) {
+                if (gameState.currentPhoto && gameState.currentPhoto.complete) {
+                    // 사진이 있으면: 사진 + 파란 오버레이
+                    ctx.save();
+                    // 사진 먼저
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.drawImage(gameState.currentPhoto, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                    // 점령 영역 마스킹
+                    ctx.globalCompositeOperation = 'destination-in';
+                    ctx.drawImage(territoryCanvas, 0, 0);
+                    ctx.restore();
+
+                    // 파란 오버레이 추가
+                    ctx.save();
+                    ctx.globalAlpha = 0.2;
+                    ctx.drawImage(territoryCanvas, 0, 0);
+                    ctx.restore();
+                } else {
+                    // 사진 없으면: 파란색만
+                    ctx.drawImage(territoryCanvas, 0, 0);
+                }
+            }
+
+            // 3. 적들
+            if (gameState.enemies) {
+                gameState.enemies.forEach(enemy => enemy.draw());
+            }
+
+            // 4. 플레이어
+            if (gameState.player) {
+                gameState.player.draw();
+            }
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (gameState.phase === 'playing') {
+                if (gameState.player) {
+                    gameState.player.update();
+                }
+                gameState.enemies.forEach(enemy => enemy.update());
+            }
+
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize level
+        function initLevel() {
+            // Create territory grid
+            gameState.territory = [];
+            gameState.tempTerritory = [];
+            for (let y = 0; y < GRID_HEIGHT; y++) {
+                gameState.territory[y] = [];
+                gameState.tempTerritory[y] = [];
+                for (let x = 0; x < GRID_WIDTH; x++) {
+                    // Start with bottom strip as captured
+                    if (y >= GRID_HEIGHT - 30) {
+                        gameState.territory[y][x] = 1;
+                        gameState.tempTerritory[y][x] = 1;
+                    } else {
+                        gameState.territory[y][x] = 0;
+                        gameState.tempTerritory[y][x] = 0;
+                    }
+                }
+            }
+
+            gameState.totalPixels = GRID_WIDTH * GRID_HEIGHT;
+
+            // Create player
+            gameState.player = new Player();
+
+            // Create enemies
+            gameState.enemies = [];
+            const enemyCount = 2 + gameState.level; // More enemies each level
+            const colors = ['#ff4444', '#ff8800', '#ffff00', '#00ff00', '#00ffff', '#ff00ff'];
+
+            for (let i = 0; i < Math.min(enemyCount, 6); i++) {
+                const x = 50 + Math.random() * (GRID_WIDTH - 100);
+                const y = 50 + Math.random() * (GRID_HEIGHT - 150);
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1 + Math.random() * 2 + gameState.level * 0.3;
+                const vx = Math.cos(angle) * speed;
+                const vy = Math.sin(angle) * speed;
+                gameState.enemies.push(new Enemy(x, y, vx, vy, colors[i % colors.length]));
+            }
+
+            // Load photo
+            const photoIndex = (gameState.level - 1) % PHOTOS.length;
+            gameState.currentPhoto = new Image();
+            gameState.currentPhoto.src = PHOTOS[photoIndex];
+
+            calculateCapturePercent();
+            updateHUD();
+
+            // 초기 영역 캔버스 생성
+            updateTerritoryCanvas();
+        }
+
+        // Start game
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            gameState.phase = 'playing';
+            gameState.level = 1;
+            gameState.lives = 3;
+            gameState.unlockedPhotos = [];
+            initPhotoGallery();
+            initLevel();
+        }
+
+        // Victory
+        function victory() {
+            gameState.phase = 'victory';
+
+            const percent = Math.floor((gameState.capturedCount / gameState.totalPixels) * 100);
+            document.getElementById('victoryPercent').textContent = `${percent}% 점령 완료!`;
+
+            // Unlock photo
+            const photoIndex = (gameState.level - 1) % PHOTOS.length;
+            if (!gameState.unlockedPhotos.includes(PHOTOS[photoIndex])) {
+                gameState.unlockedPhotos.push(PHOTOS[photoIndex]);
+                updatePhotoGallery();
+            }
+
+            document.getElementById('victoryScreen').style.display = 'flex';
+        }
+
+        // Game over
+        function gameOver() {
+            gameState.phase = 'gameover';
+            document.getElementById('gameOverScreen').style.display = 'flex';
+        }
+
+        // Next level
+        function nextLevel() {
+            document.getElementById('victoryScreen').style.display = 'none';
+
+            if (gameState.level >= 5) {
+                alert('축하합니다! 모든 레벨을 클리어했습니다!');
+                backToMenu();
+            } else {
+                gameState.level++;
+                gameState.lives = 3;
+                gameState.phase = 'playing';
+                initLevel();
+            }
+        }
+
+        // Restart level
+        function restartLevel() {
+            document.getElementById('gameOverScreen').style.display = 'none';
+            gameState.lives = 3;
+            gameState.phase = 'playing';
+            initLevel();
+        }
+
+        // Back to menu
+        function backToMenu() {
+            document.getElementById('victoryScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'flex';
+            gameState.phase = 'menu';
+        }
+
+        // Photo gallery
+        function initPhotoGallery() {
+            const grid = document.getElementById('photoGrid');
+            grid.innerHTML = '';
+
+            PHOTOS.forEach((url, i) => {
+                const slot = document.createElement('div');
+                slot.className = 'photo-slot locked';
+                slot.dataset.url = url;
+                grid.appendChild(slot);
+            });
+
+            updatePhotoGallery();
+        }
+
+        function updatePhotoGallery() {
+            const slots = document.querySelectorAll('.photo-slot');
+            gameState.unlockedPhotos.forEach((url, i) => {
+                const slot = Array.from(slots).find(s => s.dataset.url === url);
+                if (slot) {
+                    slot.classList.remove('locked');
+                    slot.style.backgroundImage = `url(${url})`;
+                    slot.onclick = () => showPhotoModal(url);
+                }
+            });
+
+            document.getElementById('photoCount').textContent =
+                `${gameState.unlockedPhotos.length}/${PHOTOS.length}`;
+        }
+
+        function showPhotoModal(url) {
+            document.getElementById('modalImage').src = url;
+            document.getElementById('photoModal').style.display = 'flex';
+        }
+
+        function closePhotoModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+
+        // Keyboard input
+        window.addEventListener('keydown', (e) => {
+            gameState.keys[e.key] = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+            gameState.keys[e.key] = false;
+        });
+
+        // Start game loop
+        gameLoop();
+    </script>
+</body>
+</html>
