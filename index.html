@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Territory Game - 땅따먹기 게임 | WebGamen</title>
+
+    <!-- Open Graph / Instagram -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Territory Game - 땅따먹기 게임">
+    <meta property="og:description" content="영역을 점령하고 사진을 모으세요. 무료 브라우저 게임, 지금 바로 플레이!">
+    <meta property="og:image" content="https://hyungdonglee.github.io/WebGamen-1/assets/og-image.jpg">
+    <!-- TODO: Generate og-image.jpg from assets/og-image-generator.html (1200x630) -->
+    <meta property="og:url" content="https://hyungdonglee.github.io/WebGamen-1/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Territory Game - 땅따먹기 게임">
+    <meta name="twitter:description" content="영역을 점령하고 사진을 모으세요. 무료 브라우저 게임!">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-purple: #1a0033;
+            --electric-purple: #667eea;
+            --violet: #764ba2;
+            --neon-cyan: #00ffff;
+            --hot-pink: #ff006e;
+            --neon-yellow: #ffff00;
+            --dark-bg: #0a0014;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated Grid Background */
+        .grid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background:
+                linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px),
+                linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: perspective(500px) rotateX(60deg) translateY(0);
+            }
+            100% {
+                transform: perspective(500px) rotateX(60deg) translateY(50px);
+            }
+        }
+
+        .gradient-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(ellipse at center, transparent 0%, var(--dark-bg) 100%);
+            pointer-events: none;
+        }
+
+        /* Floating Geometric Shapes */
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            opacity: 0.1;
+            animation: float 15s ease-in-out infinite;
+        }
+
+        .shape-1 {
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--neon-cyan);
+            top: 10%;
+            left: 10%;
+            transform: rotate(45deg);
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 60px;
+            height: 60px;
+            border: 2px solid var(--hot-pink);
+            top: 60%;
+            right: 15%;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            animation-delay: 3s;
+        }
+
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--neon-yellow);
+            bottom: 15%;
+            left: 20%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-30px) rotate(180deg);
+            }
+        }
+
+        /* Main Content */
+        .container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(48px, 10vw, 96px);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, var(--electric-purple) 50%, var(--hot-pink) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+            position: relative;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(0, 255, 255, 0.8));
+            }
+        }
+
+        .tagline {
+            font-size: clamp(18px, 4vw, 24px);
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        /* Game Card */
+        .game-card {
+            background: rgba(26, 0, 51, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid transparent;
+            border-radius: 0;
+            padding: 0;
+            max-width: 600px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 1s ease-out 0.4s both;
+            clip-path: polygon(
+                20px 0,
+                100% 0,
+                100% calc(100% - 20px),
+                calc(100% - 20px) 100%,
+                0 100%,
+                0 20px
+            );
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--hot-pink), var(--neon-yellow), var(--electric-purple));
+            z-index: -1;
+            animation: borderRotate 4s linear infinite;
+            clip-path: polygon(
+                20px 0,
+                100% 0,
+                100% calc(100% - 20px),
+                calc(100% - 20px) 100%,
+                0 100%,
+                0 20px
+            );
+        }
+
+        @keyframes borderRotate {
+            0% {
+                filter: hue-rotate(0deg);
+            }
+            100% {
+                filter: hue-rotate(360deg);
+            }
+        }
+
+        .game-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(26, 0, 51, 0.6);
+            backdrop-filter: blur(10px);
+            z-index: -1;
+        }
+
+        .game-thumbnail {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Territory Pattern in Thumbnail */
+        .thumbnail-pattern {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0.3;
+            background:
+                repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(255,255,255,0.1) 10px, rgba(255,255,255,0.1) 20px),
+                repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(255,255,255,0.1) 10px, rgba(255,255,255,0.1) 20px);
+            animation: patternSlide 20s linear infinite;
+        }
+
+        @keyframes patternSlide {
+            0% {
+                transform: translate(0, 0);
+            }
+            100% {
+                transform: translate(40px, 40px);
+            }
+        }
+
+        .thumbnail-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 120px;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            50% {
+                transform: translate(-50%, -55%) scale(1.1);
+            }
+        }
+
+        .game-info {
+            padding: 40px 30px;
+        }
+
+        .game-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(24px, 5vw, 36px);
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--neon-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .game-description {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .feature {
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+
+        .feature:hover {
+            background: rgba(0, 255, 255, 0.2);
+            border-color: var(--neon-cyan);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        /* CTA Buttons */
+        .cta-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            padding: 18px 50px;
+            border: none;
+            background: transparent;
+            color: white;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+            cursor: pointer;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-cyan), var(--electric-purple));
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            animation: buttonPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes buttonPulse {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(0, 255, 255, 0.8);
+            }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 60px rgba(0, 255, 255, 1);
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-primary:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 30px;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .admin-link {
+            color: rgba(255, 255, 255, 0.3);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .admin-link:hover {
+            color: var(--neon-cyan);
+            border-bottom-color: var(--neon-cyan);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .hero {
+                margin-bottom: 40px;
+            }
+
+            .logo {
+                font-size: 48px;
+                letter-spacing: 2px;
+            }
+
+            .tagline {
+                font-size: 16px;
+            }
+
+            .game-card {
+                clip-path: polygon(
+                    10px 0,
+                    100% 0,
+                    100% calc(100% - 10px),
+                    calc(100% - 10px) 100%,
+                    0 100%,
+                    0 10px
+                );
+            }
+
+            .game-thumbnail {
+                height: 200px;
+            }
+
+            .thumbnail-icon {
+                font-size: 80px;
+            }
+
+            .game-info {
+                padding: 30px 20px;
+            }
+
+            .game-title {
+                font-size: 24px;
+            }
+
+            .game-description {
+                font-size: 16px;
+            }
+
+            .features {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .feature {
+                padding: 12px;
+                font-size: 12px;
+            }
+
+            .feature-icon {
+                font-size: 20px;
+            }
+
+            .btn {
+                font-size: 16px;
+                padding: 15px 35px;
+            }
+
+            .cta-container {
+                flex-direction: column;
+            }
+
+            .footer {
+                margin-top: 40px;
+                padding: 20px;
+            }
+
+            .shape {
+                display: none;
+            }
+        }
+
+        /* Loading optimization */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="grid-background"></div>
+    <div class="gradient-overlay"></div>
+
+    <!-- Floating Geometric Shapes -->
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1 class="logo">WebGamen</h1>
+            <p class="tagline">영역을 지배하라. 사진을 수집하라.</p>
+        </div>
+
+        <!-- Game Card -->
+        <div class="game-card">
+            <div class="game-thumbnail">
+                <div class="thumbnail-pattern"></div>
+                <div class="thumbnail-icon">🎮</div>
+            </div>
+
+            <div class="game-info">
+                <h2 class="game-title">Territory Game</h2>
+                <p class="game-description">
+                    영역을 점령하고 숨겨진 사진을 모으세요.
+                    적의 미사일을 피하고, 파워업을 획득하며, 70% 이상의 땅을 정복하세요!
+                </p>
+
+                <div class="features">
+                    <div class="feature">
+                        <span class="feature-icon">👆</span>
+                        터치 조작
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">⚡</span>
+                        파워업
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">🚀</span>
+                        미사일 회피
+                    </div>
+                    <div class="feature">
+                        <span class="feature-icon">📸</span>
+                        사진 수집
+                    </div>
+                </div>
+
+                <div class="cta-container">
+                    <a href="territory-game.html" class="btn btn-primary">지금 플레이</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <a href="admin/index.html" class="admin-link">관리자</a>
+        </div>
+    </div>
+
+    <script>
+        // Preload critical font
+        if ('fonts' in document) {
+            Promise.all([
+                document.fonts.load('700 1em Orbitron'),
+                document.fonts.load('400 1em Outfit')
+            ]).then(() => {
+                document.body.classList.add('fonts-loaded');
+            });
+        }
+
+        // Add click ripple effect to primary button
+        document.querySelectorAll('.btn-primary').forEach(button => {
+            button.addEventListener('click', function(e) {
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.style.cssText = `
+                    position: absolute;
+                    width: 20px;
+                    height: 20px;
+                    background: rgba(255, 255, 255, 0.5);
+                    border-radius: 50%;
+                    pointer-events: none;
+                    transform: translate(-50%, -50%) scale(0);
+                    animation: ripple 0.6s ease-out;
+                `;
+                ripple.style.left = (e.clientX - rect.left) + 'px';
+                ripple.style.top = (e.clientY - rect.top) + 'px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Add CSS for ripple animation if it doesn't exist
+        if (!document.querySelector('#ripple-animation')) {
+            const style = document.createElement('style');
+            style.id = 'ripple-animation';
+            style.textContent = `
+                @keyframes ripple {
+                    to {
+                        transform: translate(-50%, -50%) scale(20);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Performance: Pause animations when page is not visible
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                document.querySelectorAll('.grid-background, .floating-shapes, .logo, .btn-primary').forEach(el => {
+                    el.style.animationPlayState = 'paused';
+                });
+            } else {
+                document.querySelectorAll('.grid-background, .floating-shapes, .logo, .btn-primary').forEach(el => {
+                    el.style.animationPlayState = 'running';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

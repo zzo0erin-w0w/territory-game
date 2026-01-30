@@ -17,6 +17,14 @@
             box-sizing: border-box;
         }
 
+        img, video {
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+        }
+
         @keyframes gradientShift {
             0%, 100% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -60,6 +68,10 @@
             color: white;
             overflow: hidden;
             position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
         }
 
         body::before {
@@ -86,6 +98,12 @@
                 inset 0 0 0 1px rgba(255, 255, 255, 0.1);
             display: block;
             animation: glow 3s ease-in-out infinite;
+            pointer-events: auto;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
         }
 
         #hud {
@@ -106,6 +124,8 @@
             justify-content: space-between;
             align-items: center;
             animation: slideIn 0.6s ease-out;
+            z-index: 5;
+            pointer-events: none;
         }
 
         .hud-item {
@@ -133,25 +153,22 @@
 
         #progressBar {
             position: absolute;
-            bottom: 16px;
+            top: 80px;
             left: 16px;
             right: 16px;
-            height: 40px;
-            background: rgba(15, 8, 32, 0.7);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 12px;
+            height: 28px;
+            background: transparent;
+            border: 1px solid rgba(139, 92, 246, 0.15);
+            border-radius: 8px;
             overflow: hidden;
-            box-shadow:
-                0 8px 32px rgba(0, 0, 0, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
             animation: slideIn 0.8s ease-out;
+            z-index: 4;
+            pointer-events: none;
         }
 
         #progressFill {
             height: 100%;
-            background: linear-gradient(90deg, #8b5cf6, #ec4899, #f43f5e);
+            background: linear-gradient(90deg, rgba(139, 92, 246, 0.8), rgba(236, 72, 153, 0.8), rgba(244, 63, 94, 0.8));
             background-size: 200% 100%;
             animation: gradientShift 3s ease infinite;
             width: 0%;
@@ -163,7 +180,7 @@
             font-family: 'Azeret Mono', monospace;
             color: white;
             text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-            font-size: 14px;
+            font-size: 12px;
             letter-spacing: 1px;
             position: relative;
         }
@@ -272,8 +289,10 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            z-index: 100;
+            z-index: 2000;
             border-radius: 16px;
+            overflow-y: auto;
+            padding: 20px;
         }
 
         #startScreen h1 {
@@ -308,6 +327,8 @@
             font-family: 'Outfit', sans-serif;
             cursor: pointer;
             margin: 10px;
+            position: relative;
+            z-index: 2001;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -315,7 +336,6 @@
                 0 8px 24px rgba(139, 92, 246, 0.4),
                 0 4px 12px rgba(236, 72, 153, 0.3),
                 inset 0 1px 0 rgba(255, 255, 255, 0.2);
-            position: relative;
             overflow: hidden;
         }
 
@@ -404,7 +424,8 @@
             z-index: 200;
         }
 
-        #photoModal img {
+        #photoModal img,
+        #photoModal video {
             max-width: 85%;
             max-height: 85%;
             border: 3px solid rgba(139, 92, 246, 0.5);
@@ -414,6 +435,20 @@
                 0 0 80px rgba(139, 92, 246, 0.3),
                 inset 0 0 0 1px rgba(255, 255, 255, 0.1);
             animation: slideIn 0.4s ease-out;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+            pointer-events: auto;
+        }
+
+        #photoModal .modal-content {
+            max-width: 85%;
+            max-height: 85%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #photoModal .close {
@@ -488,6 +523,142 @@
             font-weight: bold;
         }
 
+        /* Image Upload Section */
+        .image-upload-section {
+            margin-top: 24px;
+            padding: 24px;
+            background: rgba(139, 92, 246, 0.08);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            box-shadow:
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            max-width: 640px;
+        }
+
+        .image-upload-section h3 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #8b5cf6;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .upload-controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            background: rgba(139, 92, 246, 0.2);
+            color: white;
+            padding: 12px 24px;
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-block;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .file-input-label:hover {
+            background: rgba(139, 92, 246, 0.4);
+            border-color: #8b5cf6;
+        }
+
+        .image-preview {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+            justify-content: center;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            background-size: cover;
+            background-position: center;
+            background-color: #000;
+        }
+
+        .preview-item video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            user-drag: none;
+            pointer-events: none;
+        }
+
+        .preview-item .video-icon {
+            position: absolute;
+            bottom: 4px;
+            left: 4px;
+            background: rgba(139, 92, 246, 0.9);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            background: rgba(244, 63, 94, 0.9);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .preview-item .remove-btn:hover {
+            background: #f43f5e;
+            transform: scale(1.1);
+        }
+
+        .image-count {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+        }
+
         /* Mobile Controls */
         #mobileControls {
             position: fixed;
@@ -496,25 +667,27 @@
             transform: translateX(-50%);
             display: none;
             gap: 12px;
-            z-index: 50;
+            z-index: 1000;
+            pointer-events: auto;
         }
 
         .control-row {
             display: flex;
             gap: 12px;
             justify-content: center;
+            pointer-events: auto;
         }
 
         .control-btn {
-            width: 64px;
-            height: 64px;
-            background: rgba(139, 92, 246, 0.3);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 2px solid rgba(139, 92, 246, 0.5);
+            width: 56px;
+            height: 56px;
+            background: rgba(139, 92, 246, 0.15);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
             border-radius: 12px;
             color: white;
-            font-size: 24px;
+            font-size: 20px;
             font-weight: bold;
             display: flex;
             align-items: center;
@@ -525,8 +698,10 @@
             touch-action: manipulation;
             transition: all 0.2s;
             box-shadow:
-                0 4px 16px rgba(0, 0, 0, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+                0 2px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            opacity: 0.7;
+            pointer-events: auto;
         }
 
         .control-btn:active {
@@ -540,6 +715,36 @@
         .control-btn.pressed {
             background: rgba(236, 72, 153, 0.6);
             border-color: rgba(236, 72, 153, 0.8);
+            opacity: 1;
+        }
+
+        /* 모바일 컨트롤 토글 버튼 */
+        #toggleControls {
+            position: fixed;
+            bottom: 200px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            background: rgba(139, 92, 246, 0.2);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1001;
+            opacity: 0.7;
+            touch-action: manipulation;
+            pointer-events: auto;
+        }
+
+        #toggleControls:active {
+            opacity: 1;
+            background: rgba(139, 92, 246, 0.4);
         }
 
         /* Mobile Responsive */
@@ -603,28 +808,42 @@
             }
 
             #mobileControls {
-                display: grid;
+                /* display는 JavaScript에서 제어 */
                 grid-template-rows: repeat(3, auto);
+            }
+
+            #toggleControls {
+                /* display는 JavaScript에서 제어 */
+                bottom: 160px;
+                right: 15px;
             }
 
             #hud {
                 top: 10px;
                 left: 10px;
                 right: 10px;
-                padding: 12px 16px;
-                font-size: 14px;
+                padding: 8px 12px;
+                font-size: 12px;
+                background: rgba(15, 8, 32, 0.3);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
             }
 
             .hud-item {
-                font-size: 13px;
+                font-size: 11px;
             }
 
             #progressBar {
-                display: none;
+                top: 55px;
+                left: 10px;
+                right: 10px;
+                height: 18px;
+                background: transparent;
+                border: 1px solid rgba(139, 92, 246, 0.1);
             }
 
             #progressFill {
-                font-size: 12px;
+                font-size: 9px;
             }
 
             #startScreen h1 {
@@ -645,6 +864,35 @@
             .instructions li {
                 font-size: 14px;
                 margin: 8px 0;
+            }
+
+            .image-upload-section {
+                max-width: 90vw;
+                padding: 16px;
+                margin-top: 16px;
+            }
+
+            .image-upload-section h3 {
+                font-size: 16px;
+            }
+
+            .upload-controls {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .file-input-label {
+                font-size: 13px;
+                padding: 10px 20px;
+            }
+
+            .preview-item {
+                width: 60px;
+                height: 60px;
+            }
+
+            .image-count {
+                font-size: 12px;
             }
 
             .game-btn {
@@ -678,12 +926,13 @@
 </head>
 <body>
     <div id="gameContainer">
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <canvas id="gameCanvas" width="1200" height="900"></canvas>
 
         <div id="hud">
-            <div class="hud-item lives">Lives: <span id="livesCount">3</span></div>
+            <div class="hud-item lives">Lives: <span id="livesCount">5</span></div>
             <div class="hud-item level">Level: <span id="levelCount">1</span></div>
             <div class="hud-item percent">Captured: <span id="percentCount">0</span>%</div>
+            <div class="hud-item" style="cursor: pointer; pointer-events: auto;" onclick="toggleSound()" id="soundToggle">🔊</div>
         </div>
 
         <div id="progressBar">
@@ -700,7 +949,8 @@
             <div class="instructions">
                 <h3>게임 방법</h3>
                 <ul>
-                    <li>⌨️ 방향키 또는 WASD로 이동 (모바일: 화면 버튼)</li>
+                    <li>⌨️ 방향키 또는 WASD로 이동</li>
+                    <li>📱 모바일: 화면을 터치/드래그하여 이동 (화살표 버튼도 사용 가능)</li>
                     <li>🎨 보라색 영역이 안전한 땅</li>
                     <li>📏 검은 영역으로 나가면 선이 그어짐</li>
                     <li>🔄 다시 보라색 땅으로 돌아오면 영역 점령!</li>
@@ -709,6 +959,20 @@
                     <li>🎯 목표: 70% 이상 점령</li>
                 </ul>
             </div>
+
+            <div class="image-upload-section">
+                <h3>배경 미디어 설정</h3>
+                <div class="upload-controls">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="imageUpload" accept="image/*,video/*" multiple onchange="handleImageUpload(event)">
+                        <label for="imageUpload" class="file-input-label">📁 이미지/동영상 선택</label>
+                    </div>
+                    <button class="file-input-label" onclick="useDefaultImages()">🎲 기본 이미지 사용</button>
+                </div>
+                <div id="imagePreview" class="image-preview"></div>
+                <div class="image-count" id="imageCount">미디어: 0개 (최대 5개)</div>
+            </div>
+
             <button class="game-btn" onclick="startGame()">게임 시작</button>
         </div>
 
@@ -716,6 +980,14 @@
             <h2>🎉 LEVEL CLEAR!</h2>
             <p style="font-size: 24px; margin: 20px 0;">사진을 획득했습니다!</p>
             <p id="victoryPercent"></p>
+
+            <!-- 획득한 사진 표시 -->
+            <div id="victoryPhotoContainer" style="margin: 20px 0; max-width: 80%; max-height: 400px; overflow: hidden; border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); cursor: pointer;" onclick="showVictoryPhotoModal()">
+                <img id="victoryPhoto" style="width: 100%; height: 100%; object-fit: cover; display: none;" alt="획득한 사진">
+                <video id="victoryVideo" style="width: 100%; height: 100%; object-fit: cover; display: none;" muted loop autoplay playsinline></video>
+            </div>
+            <p style="font-size: 14px; color: rgba(255, 255, 255, 0.7); margin-bottom: 20px;">사진을 클릭하면 크게 볼 수 있습니다</p>
+
             <button class="game-btn" onclick="nextLevel()">다음 레벨</button>
         </div>
 
@@ -728,7 +1000,7 @@
 
         <div id="photoModal">
             <span class="close" onclick="closePhotoModal()">&times;</span>
-            <img id="modalImage" src="" alt="Photo">
+            <div id="modalContent" class="modal-content"></div>
         </div>
 
         <!-- Mobile Controls -->
@@ -742,20 +1014,23 @@
                 <div class="control-btn" data-key="d">→</div>
             </div>
         </div>
+
+        <!-- Mobile Controls Toggle -->
+        <div id="toggleControls" onclick="toggleMobileControls()" title="화살표 버튼 숨기기/보이기">🎮</div>
     </div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
 
-        const CANVAS_WIDTH = 800;
-        const CANVAS_HEIGHT = 600;
-        const GRID_WIDTH = 400;  // Lower resolution for performance
-        const GRID_HEIGHT = 300;
+        const CANVAS_WIDTH = 1200;
+        const CANVAS_HEIGHT = 900;
+        const GRID_WIDTH = 600;  // Lower resolution for performance
+        const GRID_HEIGHT = 450;
         const SCALE = CANVAS_WIDTH / GRID_WIDTH;
 
         // Photo collection
-        const PHOTOS = [
+        const DEFAULT_PHOTOS = [
             'https://picsum.photos/800/600?random=1',
             'https://picsum.photos/800/600?random=2',
             'https://picsum.photos/800/600?random=3',
@@ -763,11 +1038,71 @@
             'https://picsum.photos/800/600?random=5'
         ];
 
+        let PHOTOS = [...DEFAULT_PHOTOS];
+        let userUploadedImages = [];
+        let mediaTypes = []; // 'image' or 'video' for each item
+        let configLoaded = false;
+
+        // Load backgrounds from media-config.json
+        async function loadMediaConfig() {
+            try {
+                const response = await fetch('/config/media-config.json');
+
+                if (!response.ok) {
+                    console.log('No media config found, using defaults');
+                    return false;
+                }
+
+                const config = await response.json();
+
+                if (!config.backgrounds || config.backgrounds.length === 0) {
+                    console.log('No backgrounds in config, using defaults');
+                    return false;
+                }
+
+                // Extract active backgrounds
+                const activeBackgrounds = config.backgrounds
+                    .filter(bg => bg.active)
+                    .sort((a, b) => a.order - b.order);
+
+                if (activeBackgrounds.length === 0) {
+                    console.log('No active backgrounds, using defaults');
+                    return false;
+                }
+
+                // Load backgrounds
+                PHOTOS = [];
+                mediaTypes = [];
+
+                for (const bg of activeBackgrounds) {
+                    PHOTOS.push('/' + bg.path);
+                    mediaTypes.push(bg.type);
+                }
+
+                // Pad with default images if less than 5
+                while (PHOTOS.length < 5) {
+                    PHOTOS.push(DEFAULT_PHOTOS[PHOTOS.length % DEFAULT_PHOTOS.length]);
+                    mediaTypes.push('image');
+                }
+
+                console.log(`Loaded ${activeBackgrounds.length} backgrounds from config`);
+                configLoaded = true;
+                updateImagePreview();
+                return true;
+            } catch (error) {
+                console.error('Error loading media config:', error);
+                return false;
+            }
+        }
+
+        // Load config on page load
+        loadMediaConfig();
+
         // Game state
         let gameState = {
             phase: 'menu',
             level: 1,
-            lives: 3,
+            lives: 5,
             territory: [],
             tempTerritory: [],
             capturedCount: 0,
@@ -776,7 +1111,11 @@
             enemies: [],
             currentPhoto: null,
             unlockedPhotos: [],
-            keys: {}
+            keys: {},
+            powerUps: [],
+            activePowerUps: { speed: 0, shield: 0, freeze: 0 },
+            particles: [],
+            spawnTimer: 0
         };
 
         // Player class
@@ -785,7 +1124,7 @@
                 this.x = GRID_WIDTH / 2;
                 this.y = GRID_HEIGHT - 20;
                 this.size = 5; // 크기 줄임 (8 -> 5)
-                this.speed = 2;
+                this.speed = 2.5; // 기본 속도 증가 (회피하기 쉽게)
                 this.drawing = false;
                 this.path = [];
                 this.invincible = false;
@@ -842,6 +1181,9 @@
                     // Entering uncaptured territory - start drawing
                     this.drawing = true;
                     this.path = [{x: gridX, y: gridY}];
+
+                    // 효과음: 선 그리기 시작
+                    audioManager.playSound('draw');
                 } else if (this.drawing) {
                     // Continue drawing
                     this.path.push({x: gridX, y: gridY});
@@ -855,6 +1197,7 @@
 
             completePath() {
                 if (this.path.length < 3) {
+                    console.log('❌ Path too short:', this.path.length);
                     this.drawing = false;
                     this.path = [];
                     return;
@@ -887,6 +1230,12 @@
 
                 // Capture territory
                 captureTerritory();
+
+                // 파티클 효과: 영역 점령 성공
+                createCaptureParticles(this.x, this.y);
+
+                // 효과음: 영역 점령 성공
+                audioManager.playSound('capture');
 
                 this.drawing = false;
                 this.path = [];
@@ -956,6 +1305,12 @@
             die() {
                 if (this.invincible) return;
 
+                // 파티클 효과: 폭발
+                createExplosionEffect(this.x, this.y);
+
+                // 효과음: 사망
+                audioManager.playSound('death');
+
                 gameState.lives--;
                 updateHUD();
 
@@ -987,16 +1342,55 @@
 
         // Enemy class
         class Enemy {
-            constructor(x, y, vx, vy, color) {
+            constructor(x, y, vx, vy, color, level = 1) {
                 this.x = x;
                 this.y = y;
                 this.vx = vx;
                 this.vy = vy;
                 this.size = 10;
                 this.color = color;
+                this.level = level;
+
+                // 레벨별 난이도 조정 (전반적으로 쉽게)
+                const difficultyMultiplier = 1 + (level - 1) * 0.2; // Level 1: 1.0, Level 5: 1.8
+
+                // 미사일 시스템 (레벨이 높을수록 더 위협적, 하지만 전반적으로 느리게)
+                this.chargeTimer = 0;
+                // 차징 시간: Level 1(180f=3초) → Level 5(120f=2초)
+                this.chargeDuration = Math.max(120, 180 - (level - 1) * 15);
+                this.isCharging = false;
+                this.isFiring = false;
+                this.missiles = []; // 여러 발의 미사일
+                // 미사일 발사 간격: Level 1(6-9초) → Level 5(3-6초)
+                const baseInterval = Math.max(180, 360 - (level - 1) * 45);
+                const randomInterval = Math.max(120, 180 - (level - 1) * 15);
+                this.nextChargeTime = baseInterval + Math.random() * randomInterval;
+
+                // 미사일 속도: Level 1(2.5) → Level 5(4.5)
+                this.missileSpeed = 2.5 + (level - 1) * 0.5;
+
+                // AI 추적 활성화 여부 (Level 4부터)
+                this.enableTracking = level >= 4;
+                this.trackingStrength = Math.min(0.3, (level - 4) * 0.15); // Level 4: 0, Level 5: 0.15
             }
 
             update() {
+                // AI 추적 로직 (Level 3 이상에서만 활성화)
+                if (this.enableTracking && gameState.player && !gameState.player.drawing) {
+                    const dx = gameState.player.x - this.x;
+                    const dy = gameState.player.y - this.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist > 50) { // 너무 가까우면 추적 안 함
+                        // 현재 속도 방향과 플레이어 방향을 블렌딩
+                        const targetVx = (dx / dist) * Math.hypot(this.vx, this.vy);
+                        const targetVy = (dy / dist) * Math.hypot(this.vx, this.vy);
+
+                        this.vx = this.vx * (1 - this.trackingStrength) + targetVx * this.trackingStrength;
+                        this.vy = this.vy * (1 - this.trackingStrength) + targetVy * this.trackingStrength;
+                    }
+                }
+
                 // Move
                 const nextX = this.x + this.vx;
                 const nextY = this.y + this.vy;
@@ -1009,7 +1403,7 @@
                     this.vy = -this.vy;
                 }
 
-                // Check territory collision
+                // Check territory collision (원래 로직 복원)
                 const checkX = Math.floor(nextX);
                 const checkY = Math.floor(nextY);
 
@@ -1032,10 +1426,122 @@
                 this.x += this.vx;
                 this.y += this.vy;
 
+                // 미사일 시스템 업데이트
+                this.updateMissile();
+
                 // Check collision with player path
                 if (gameState.player && gameState.player.drawing) {
                     this.checkPathCollision();
                 }
+            }
+
+            updateMissile() {
+                // 차징 타이머
+                this.chargeTimer++;
+
+                // 차징 시작
+                if (!this.isCharging && !this.isFiring && this.chargeTimer >= this.nextChargeTime) {
+                    this.isCharging = true;
+                    this.chargeTimer = 0;
+                }
+
+                // 차징 중
+                if (this.isCharging) {
+                    this.chargeTimer++;
+
+                    // 차징 완료 후 발사
+                    if (this.chargeTimer >= this.chargeDuration) {
+                        this.fireMissile();
+                        this.isCharging = false;
+                        this.isFiring = true;
+                        this.chargeTimer = 0;
+                    }
+
+                    // 플레이어가 선 그리는 중이면 즉시 죽음!
+                    if (gameState.player && gameState.player.drawing) {
+                        const dist = Math.hypot(this.x - gameState.player.x, this.y - gameState.player.y);
+                        if (dist < 100) { // 100 픽셀 범위 내
+                            createExplosionEffect(gameState.player.x, gameState.player.y);
+                            gameState.player.die();
+                        }
+                    }
+                }
+
+                // 미사일 배열 업데이트
+                for (let i = this.missiles.length - 1; i >= 0; i--) {
+                    const missile = this.missiles[i];
+                    missile.x += missile.vx;
+                    missile.y += missile.vy;
+                    missile.lifetime--;
+
+                    // 플레이어 충돌 체크
+                    if (gameState.player) {
+                        const dist = Math.hypot(missile.x - gameState.player.x, missile.y - gameState.player.y);
+                        if (dist < 15) {
+                            // 플레이어가 안전지대(점령된 영역)에 있는지 체크
+                            const px = Math.floor(gameState.player.x);
+                            const py = Math.floor(gameState.player.y);
+                            const inSafeZone = px >= 0 && px < GRID_WIDTH &&
+                                              py >= 0 && py < GRID_HEIGHT &&
+                                              gameState.territory[py][px] === 1;
+
+                            if (!inSafeZone) {
+                                // 안전지대가 아니면 죽음
+                                createExplosionEffect(missile.x, missile.y);
+                                gameState.player.die();
+                            } else {
+                                // 안전지대에서는 미사일만 제거 + 막는 효과
+                                createPowerUpEffect(missile.x, missile.y, '#60a5fa');
+                                audioManager.playSound('item');
+                            }
+                            this.missiles.splice(i, 1);
+                            continue;
+                        }
+                    }
+
+                    // 미사일 수명 종료
+                    if (missile.lifetime <= 0 ||
+                        missile.x < 0 || missile.x > GRID_WIDTH ||
+                        missile.y < 0 || missile.y > GRID_HEIGHT) {
+                        this.missiles.splice(i, 1);
+                    }
+                }
+
+                // 모든 미사일이 사라지면 상태 초기화
+                if (this.isFiring && this.missiles.length === 0) {
+                    this.isFiring = false;
+                    this.chargeTimer = 0;
+                    this.nextChargeTime = 180 + Math.random() * 120;
+                }
+            }
+
+            fireMissile() {
+                // 360도 방향으로 미사일 발사 (레벨이 높을수록 더 많이)
+                // Level 1: 8발, Level 5: 12발
+                const missileCount = 8 + Math.floor((this.level - 1) * 1);
+                const speed = this.missileSpeed; // 레벨별 속도 적용
+                const colors = ['#ff3333', '#ff6633', '#ff9933', '#ffcc33', '#ff3366', '#ff3399'];
+
+                this.missiles = [];
+                for (let i = 0; i < missileCount; i++) {
+                    const angle = (Math.PI * 2 / missileCount) * i;
+                    this.missiles.push({
+                        x: this.x,
+                        y: this.y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        lifetime: 210, // 3.5초
+                        color: colors[i % colors.length],
+                        angle: angle,
+                        trailParticles: []
+                    });
+                }
+
+                // 발사 사운드
+                audioManager.playSound('item');
+
+                // 발사 파티클 효과
+                createPowerUpEffect(this.x, this.y, '#ff3333');
             }
 
             checkPathCollision() {
@@ -1088,6 +1594,260 @@
                 ctx.closePath();
                 ctx.stroke();
 
+                // 차징 효과 그리기
+                if (this.isCharging) {
+                    const chargeProgress = this.chargeTimer / this.chargeDuration;
+                    const pulseSize = drawSize * 2 + Math.sin(Date.now() * 0.01) * 5;
+
+                    // 위험 경고 링
+                    ctx.strokeStyle = `rgba(255, 50, 50, ${0.3 + chargeProgress * 0.5})`;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, pulseSize, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // 차징 진행률 표시
+                    ctx.strokeStyle = '#ff3333';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.arc(drawX, drawY, pulseSize + 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * chargeProgress);
+                    ctx.stroke();
+
+                    // 360도 미사일 발사 방향 미리보기
+                    const missileCount = 12;
+                    const previewLength = 40 * chargeProgress;
+                    for (let i = 0; i < missileCount; i++) {
+                        const angle = (Math.PI * 2 / missileCount) * i;
+                        const endX = drawX + Math.cos(angle) * previewLength;
+                        const endY = drawY + Math.sin(angle) * previewLength;
+
+                        const gradient = ctx.createLinearGradient(drawX, drawY, endX, endY);
+                        gradient.addColorStop(0, `rgba(255, 100, 100, ${chargeProgress * 0.8})`);
+                        gradient.addColorStop(1, 'rgba(255, 100, 100, 0)');
+
+                        ctx.strokeStyle = gradient;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.moveTo(drawX, drawY);
+                        ctx.lineTo(endX, endY);
+                        ctx.stroke();
+                    }
+
+                    // 플레이어가 범위 내에 있으면 강렬한 경고
+                    if (gameState.player) {
+                        const dist = Math.hypot(this.x - gameState.player.x, this.y - gameState.player.y);
+                        if (dist < 100 && gameState.player.drawing) {
+                            ctx.fillStyle = 'rgba(255, 0, 0, 0.1)';
+                            ctx.beginPath();
+                            ctx.arc(drawX, drawY, 100 * SCALE, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // 미사일들 그리기 (360도 화려하게)
+                this.missiles.forEach(missile => {
+                    const mx = missile.x * SCALE;
+                    const my = missile.y * SCALE;
+                    const age = 1 - (missile.lifetime / 210);
+
+                    // 긴 궤적 (trail)
+                    const trailLength = 15;
+                    const gradient = ctx.createLinearGradient(
+                        mx - missile.vx * trailLength,
+                        my - missile.vy * trailLength,
+                        mx,
+                        my
+                    );
+                    gradient.addColorStop(0, 'rgba(255, 100, 100, 0)');
+                    gradient.addColorStop(1, missile.color + 'cc');
+
+                    ctx.strokeStyle = gradient;
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(mx - missile.vx * trailLength, my - missile.vy * trailLength);
+                    ctx.lineTo(mx, my);
+                    ctx.stroke();
+
+                    // 미사일 본체 (더 크고 화려하게)
+                    ctx.fillStyle = missile.color;
+                    ctx.shadowColor = missile.color;
+                    ctx.shadowBlur = 25;
+                    ctx.beginPath();
+                    ctx.arc(mx, my, 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 외곽 링 (회전 효과)
+                    const rotation = age * Math.PI * 4 + missile.angle;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(mx, my, 10 + Math.sin(rotation) * 2, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // 중앙 하이라이트
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+                    ctx.shadowBlur = 0;
+                    ctx.beginPath();
+                    ctx.arc(mx - 2, my - 2, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 스파클 효과
+                    for (let i = 0; i < 3; i++) {
+                        const sparkAngle = rotation + (i * Math.PI * 2 / 3);
+                        const sparkDist = 12;
+                        const sx = mx + Math.cos(sparkAngle) * sparkDist;
+                        const sy = my + Math.sin(sparkAngle) * sparkDist;
+
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                ctx.restore();
+            }
+        }
+
+        // PowerUp class
+        class PowerUp {
+            constructor(type, x, y) {
+                this.type = type; // 'speed', 'shield', 'freeze', 'bonus'
+                this.x = x;
+                this.y = y;
+                this.size = 8;
+                this.collected = false;
+                this.lifetime = 600; // 10초 후 사라짐 (60fps * 10)
+                this.pulseTimer = 0;
+
+                // 아이템별 설정
+                this.config = {
+                    speed: { emoji: '⚡', color: '#fbbf24', duration: 300 },
+                    shield: { emoji: '🛡️', color: '#60a5fa', duration: 300 },
+                    freeze: { emoji: '❄️', color: '#93c5fd', duration: 300 },
+                    bonus: { emoji: '⭐', color: '#fcd34d', duration: 0 }
+                };
+            }
+
+            update() {
+                this.lifetime--;
+                this.pulseTimer += 0.1;
+
+                // 플레이어와 충돌 체크
+                if (gameState.player && !this.collected) {
+                    const dist = Math.hypot(
+                        this.x - gameState.player.x,
+                        this.y - gameState.player.y
+                    );
+
+                    if (dist < this.size + gameState.player.size) {
+                        this.collect();
+                    }
+                }
+
+                return this.lifetime > 0 && !this.collected;
+            }
+
+            collect() {
+                this.collected = true;
+                applyPowerUp(this.type, this.config[this.type].duration);
+                createItemFlash(this.x, this.y, this.config[this.type].color);
+
+                // 효과음: 아이템 획득
+                audioManager.playSound('item');
+            }
+
+            draw() {
+                if (this.collected) return;
+
+                ctx.save();
+
+                const drawX = this.x * SCALE;
+                const drawY = this.y * SCALE;
+                const pulse = Math.sin(this.pulseTimer) * 0.3 + 1;
+                const drawSize = this.size * SCALE * pulse;
+
+                // 외곽 링 (빛나는 효과)
+                ctx.shadowColor = this.config[this.type].color;
+                ctx.shadowBlur = 20;
+                ctx.strokeStyle = this.config[this.type].color;
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(drawX, drawY, drawSize, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 이모지 그리기
+                ctx.shadowBlur = 0;
+                ctx.font = `${drawSize * 1.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(this.config[this.type].emoji, drawX, drawY);
+
+                ctx.restore();
+            }
+        }
+
+        // Particle 클래스: 시각 효과용 파티클
+        class Particle {
+            constructor(x, y, type = 'sparkle') {
+                this.x = x;
+                this.y = y;
+                this.type = type; // 'sparkle', 'flash', 'explosion'
+                this.lifetime = 60; // 1초 (60프레임)
+                this.age = 0;
+
+                // 타입별 설정
+                if (type === 'sparkle') {
+                    // 반짝이: 원형으로 퍼짐
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 1 + Math.random() * 2;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.size = 2 + Math.random() * 2;
+                    this.color = ['#a78bfa', '#ec4899', '#fcd34d'][Math.floor(Math.random() * 3)];
+                    this.gravity = 0.05;
+                } else if (type === 'flash') {
+                    // 플래시: 8방향으로 빠르게
+                    const angle = (Math.random() * 8 | 0) * Math.PI / 4;
+                    const speed = 3 + Math.random() * 3;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed;
+                    this.size = 3 + Math.random() * 3;
+                    this.color = '#ffffff';
+                    this.gravity = 0;
+                    this.lifetime = 30; // 0.5초
+                } else if (type === 'explosion') {
+                    // 폭발: 랜덤 방향, 중력 영향
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 2 + Math.random() * 4;
+                    this.vx = Math.cos(angle) * speed;
+                    this.vy = Math.sin(angle) * speed - 2; // 위로 튀어오름
+                    this.size = 2 + Math.random() * 3;
+                    this.color = ['#ef4444', '#f97316', '#fbbf24'][Math.floor(Math.random() * 3)];
+                    this.gravity = 0.15;
+                }
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += this.gravity;
+                this.age++;
+
+                // 페이드아웃
+                this.alpha = 1 - (this.age / this.lifetime);
+
+                return this.age < this.lifetime;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
                 ctx.restore();
             }
         }
@@ -1160,24 +1920,59 @@
 
             console.log('🗺️ Found regions:', regions.length);
 
+            if (regions.length === 0) {
+                console.warn('⚠️ No regions found! Path may not be closed properly.');
+            }
+
             // For each region, check if it has enemies
             let capturedCount = 0;
             regions.forEach((region, i) => {
-                const hasEnemy = gameState.enemies.some(enemy => {
+                // 영역 안의 적들 찾기
+                const enemiesInRegion = [];
+                gameState.enemies.forEach((enemy, index) => {
                     const ex = Math.floor(enemy.x);
                     const ey = Math.floor(enemy.y);
-                    return region.some(pos => pos.x === ex && pos.y === ey);
+                    if (region.some(pos => pos.x === ex && pos.y === ey)) {
+                        enemiesInRegion.push(index);
+                    }
                 });
 
-                console.log(`Region ${i}: size=${region.length}, hasEnemy=${hasEnemy}`);
+                const hasEnemy = enemiesInRegion.length > 0;
+                const regionPercent = (region.length / gameState.totalPixels) * 100;
+                const isSmallRegion = regionPercent < 50; // 50% 미만이면 작은 영역
 
-                // Capture region if it has no enemies
-                if (!hasEnemy) {
+                console.log(`Region ${i}: size=${region.length} (${regionPercent.toFixed(1)}%), hasEnemy=${hasEnemy}, enemies=${enemiesInRegion.length}, isSmall=${isSmallRegion}`);
+
+                // 작은 영역이고 적이 있으면 죽이기
+                if (isSmallRegion && hasEnemy) {
+                    for (let j = enemiesInRegion.length - 1; j >= 0; j--) {
+                        const enemyIndex = enemiesInRegion[j];
+                        const enemy = gameState.enemies[enemyIndex];
+
+                        console.log(`💀 Killing enemy at (${Math.floor(enemy.x)}, ${Math.floor(enemy.y)})`);
+
+                        // 폭발 파티클 효과
+                        createExplosionEffect(enemy.x, enemy.y);
+
+                        // 사운드 효과
+                        audioManager.playSound('death');
+
+                        // 적 제거
+                        gameState.enemies.splice(enemyIndex, 1);
+                    }
+                    console.log(`✅ Killed ${enemiesInRegion.length} enemies in region ${i}`);
+                }
+
+                // 영역 점령 (작은 영역만)
+                if (isSmallRegion) {
                     region.forEach(pos => {
                         gameState.territory[pos.y][pos.x] = 1;
                         gameState.tempTerritory[pos.y][pos.x] = 1;
                     });
                     capturedCount += region.length;
+                    console.log(`✅ Captured region ${i} with ${region.length} pixels`);
+                } else {
+                    console.log(`❌ Region ${i} too large - not captured`);
                 }
             });
 
@@ -1199,6 +1994,42 @@
             // 영역 변경 시에만 캔버스 업데이트 (최적화 포인트!)
             updateTerritoryCanvas();
             console.log('🎨 Territory canvas updated');
+        }
+
+        // 점령된 영역에 갇힌 적들을 제거
+        function killTrappedEnemies() {
+            const trappedEnemies = [];
+
+            gameState.enemies.forEach((enemy, index) => {
+                const ex = Math.floor(enemy.x);
+                const ey = Math.floor(enemy.y);
+
+                // 적이 점령된 영역 안에 있는지 체크
+                if (ex >= 0 && ex < GRID_WIDTH && ey >= 0 && ey < GRID_HEIGHT &&
+                    gameState.territory[ey][ex] === 1) {
+
+                    console.log(`💀 Enemy trapped at (${ex}, ${ey}) - killing`);
+
+                    // 폭발 파티클 효과
+                    createExplosionEffect(enemy.x, enemy.y);
+
+                    // 사운드 효과
+                    audioManager.playSound('death');
+
+                    // 제거할 적으로 마킹
+                    trappedEnemies.push(index);
+                }
+            });
+
+            // 갇힌 적들 제거 (뒤에서부터 제거해야 인덱스가 안 꼬임)
+            for (let i = trappedEnemies.length - 1; i >= 0; i--) {
+                gameState.enemies.splice(trappedEnemies[i], 1);
+                console.log(`✅ Enemy removed`);
+            }
+
+            if (trappedEnemies.length > 0) {
+                console.log(`🎯 Total ${trappedEnemies.length} enemies killed`);
+            }
         }
 
         // Flood fill to find all pixels in a region
@@ -1264,8 +2095,8 @@
 
             updateHUD();
 
-            // Check win condition
-            if (percent >= 70) {
+            // Check win condition (게임 플레이 중일 때만)
+            if (gameState.phase === 'playing' && percent >= 70) {
                 victory();
             }
         }
@@ -1279,6 +2110,233 @@
             document.getElementById('percentCount').textContent = percent;
             document.getElementById('progressFill').style.width = percent + '%';
             document.getElementById('progressFill').textContent = percent + '%';
+        }
+
+        // PowerUp functions
+        function applyPowerUp(type, duration) {
+            switch(type) {
+                case 'speed':
+                    gameState.player.speed = 5; // 2배 속도 (2.5 * 2)
+                    gameState.activePowerUps.speed = duration;
+                    break;
+
+                case 'shield':
+                    gameState.player.invincible = true;
+                    gameState.player.invincibleTime = duration;
+                    gameState.activePowerUps.shield = duration;
+                    break;
+
+                case 'freeze':
+                    gameState.activePowerUps.freeze = duration;
+                    gameState.enemies.forEach(enemy => {
+                        enemy.frozenVx = enemy.vx;
+                        enemy.frozenVy = enemy.vy;
+                        enemy.vx = 0;
+                        enemy.vy = 0;
+                    });
+                    break;
+
+                case 'bonus':
+                    // 5% 즉시 영역 추가
+                    const bonusPixels = Math.floor(gameState.totalPixels * 0.05);
+                    captureRandomArea(bonusPixels);
+                    break;
+            }
+
+            createPowerUpEffect(gameState.player.x, gameState.player.y, type);
+        }
+
+        function updatePowerUps() {
+            if (!gameState.activePowerUps) return;
+
+            // Speed
+            if (gameState.activePowerUps.speed > 0) {
+                gameState.activePowerUps.speed--;
+                if (gameState.activePowerUps.speed === 0) {
+                    gameState.player.speed = 2.5; // 원래 속도로
+                }
+            }
+
+            // Shield (Player 클래스에서 이미 처리)
+            if (gameState.activePowerUps.shield > 0) {
+                gameState.activePowerUps.shield--;
+            }
+
+            // Freeze
+            if (gameState.activePowerUps.freeze > 0) {
+                gameState.activePowerUps.freeze--;
+                if (gameState.activePowerUps.freeze === 0) {
+                    // 적들 해동
+                    gameState.enemies.forEach(enemy => {
+                        if (enemy.frozenVx !== undefined) {
+                            enemy.vx = enemy.frozenVx;
+                            enemy.vy = enemy.frozenVy;
+                            delete enemy.frozenVx;
+                            delete enemy.frozenVy;
+                        }
+                    });
+                }
+            }
+
+            // 파워업 아이템 업데이트
+            gameState.powerUps = gameState.powerUps.filter(p => p.update());
+        }
+
+        function spawnPowerUp() {
+            // 스폰 타이머 증가
+            gameState.spawnTimer++;
+
+            // 1초마다 (60프레임) 체크
+            if (gameState.spawnTimer < 60) return;
+            gameState.spawnTimer = 0;
+
+            // 이미 3개 있으면 스폰하지 않음
+            const activePowerUps = gameState.powerUps.filter(p => !p.collected);
+            if (activePowerUps.length >= 3) return;
+
+            // 레벨별 스폰 확률 (Level 1: 40%, Level 5: 15%) - 파워업 더 자주 등장
+            const spawnChance = Math.max(0.15, 0.40 - (gameState.level - 1) * 0.0625);
+            if (Math.random() > spawnChance) return;
+
+            // 점령되지 않은 영역에서 랜덤 위치 찾기
+            let x, y, attempts = 0;
+            do {
+                x = Math.floor(Math.random() * GRID_WIDTH);
+                y = Math.floor(Math.random() * GRID_HEIGHT);
+                attempts++;
+            } while (
+                attempts < 50 &&
+                (gameState.territory[y][x] === 1 || y >= GRID_HEIGHT - 30)
+            );
+
+            if (attempts < 50) {
+                const types = ['speed', 'shield', 'freeze', 'bonus'];
+                const type = types[Math.floor(Math.random() * types.length)];
+                gameState.powerUps.push(new PowerUp(type, x, y));
+            }
+        }
+
+        function captureRandomArea(pixels) {
+            let captured = 0;
+            const attempts = pixels * 10;
+
+            for (let i = 0; i < attempts && captured < pixels; i++) {
+                const x = Math.floor(Math.random() * GRID_WIDTH);
+                const y = Math.floor(Math.random() * GRID_HEIGHT);
+
+                if (gameState.territory[y][x] === 0) {
+                    gameState.territory[y][x] = 1;
+                    gameState.tempTerritory[y][x] = 1;
+                    captured++;
+                }
+            }
+
+            calculateCapturePercent();
+            updateTerritoryCanvas();
+        }
+
+        // 파티클 생성 함수들
+        function createCaptureParticles(x, y) {
+            // 영역 점령 시: 30개의 반짝이 파티클
+            for (let i = 0; i < 30; i++) {
+                if (gameState.particles.length < 50) {
+                    gameState.particles.push(new Particle(x, y, 'sparkle'));
+                }
+            }
+        }
+
+        function createItemFlash(x, y) {
+            // 아이템 수집 시: 8방향 플래시
+            for (let i = 0; i < 8; i++) {
+                if (gameState.particles.length < 50) {
+                    gameState.particles.push(new Particle(x, y, 'flash'));
+                }
+            }
+        }
+
+        function createExplosionEffect(x, y) {
+            // 사망 시: 25개의 폭발 파티클
+            for (let i = 0; i < 25; i++) {
+                if (gameState.particles.length < 50) {
+                    gameState.particles.push(new Particle(x, y, 'explosion'));
+                }
+            }
+        }
+
+        function createPowerUpEffect(x, y) {
+            // 파워업 활성화 시: 20개의 원형 파동
+            for (let i = 0; i < 20; i++) {
+                if (gameState.particles.length < 50) {
+                    gameState.particles.push(new Particle(x, y, 'sparkle'));
+                }
+            }
+        }
+
+        function updateParticles() {
+            // 파티클 업데이트 (살아있는 것만 유지)
+            gameState.particles = gameState.particles.filter(p => p.update());
+        }
+
+        function renderParticles() {
+            // 파티클 렌더링
+            gameState.particles.forEach(p => p.draw());
+        }
+
+        function drawActivePowerUpEffects() {
+            if (!gameState.player) return;
+
+            const px = gameState.player.x;
+            const py = gameState.player.y;
+            const time = Date.now() / 1000;
+
+            // 속도 부스트: 노란색 펄스 링
+            if (gameState.activePowerUps.speed > 0) {
+                const pulse = 0.5 + Math.sin(time * 10) * 0.3;
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.lineWidth = 2;
+                ctx.globalAlpha = pulse;
+                ctx.beginPath();
+                ctx.arc(px, py, 15 + pulse * 5, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 무적: 파란색 3중 실드
+            if (gameState.activePowerUps.shield > 0) {
+                ctx.save();
+                ctx.strokeStyle = '#60a5fa';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 3; i++) {
+                    const rotation = time * 2 + (i * Math.PI * 2 / 3);
+                    const radius = 18 + i * 3;
+                    ctx.globalAlpha = 0.6 - i * 0.15;
+                    ctx.beginPath();
+                    ctx.arc(px, py, radius, rotation, rotation + Math.PI);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            // 프리즈: 화면 푸른 틴트
+            if (gameState.activePowerUps.freeze > 0) {
+                ctx.save();
+                ctx.fillStyle = '#93c5fd';
+                ctx.globalAlpha = 0.1;
+                ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+                ctx.restore();
+
+                // 눈송이 효과 (몇 개만)
+                ctx.save();
+                ctx.fillStyle = '#ffffff';
+                for (let i = 0; i < 5; i++) {
+                    const x = ((time * 50 + i * 100) % CANVAS_WIDTH);
+                    const y = ((time * 30 + i * 80) % CANVAS_HEIGHT);
+                    ctx.globalAlpha = 0.5;
+                    ctx.fillRect(x, y, 2, 2);
+                }
+                ctx.restore();
+            }
         }
 
         // Offscreen canvas for territory mask (캐싱용 - 영역 캡처 시에만 업데이트)
@@ -1316,24 +2374,65 @@
 
             // 2. 점령된 영역 그리기 (미리 캐싱된 캔버스 사용 - 루프 없음!)
             if (territoryCanvas) {
-                if (gameState.currentPhoto && gameState.currentPhoto.complete) {
-                    // 사진이 있으면: 사진 + 파란 오버레이
-                    ctx.save();
-                    // 사진 먼저
-                    ctx.globalCompositeOperation = 'source-over';
-                    ctx.drawImage(gameState.currentPhoto, 0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-                    // 점령 영역 마스킹
-                    ctx.globalCompositeOperation = 'destination-in';
-                    ctx.drawImage(territoryCanvas, 0, 0);
-                    ctx.restore();
+                const media = gameState.currentPhoto;
+                const isVideo = media && media.tagName === 'VIDEO';
+                const isReady = media && (
+                    (isVideo && media.readyState >= media.HAVE_CURRENT_DATA) ||
+                    (!isVideo && media.complete)
+                );
 
-                    // 파란 오버레이 추가
+                if (isReady) {
+                    // 미디어가 있으면: 미디어 + 보라색 오버레이 (center crop)
                     ctx.save();
-                    ctx.globalAlpha = 0.2;
-                    ctx.drawImage(territoryCanvas, 0, 0);
-                    ctx.restore();
+
+                    // Center crop 계산
+                    const mediaWidth = isVideo ? media.videoWidth : media.width;
+                    const mediaHeight = isVideo ? media.videoHeight : media.height;
+
+                    if (mediaWidth > 0 && mediaHeight > 0) {
+                        const canvasAspect = CANVAS_WIDTH / CANVAS_HEIGHT;
+                        const mediaAspect = mediaWidth / mediaHeight;
+
+                        let sourceX, sourceY, sourceWidth, sourceHeight;
+
+                        if (mediaAspect > canvasAspect) {
+                            // 미디어가 더 넓음 - 좌우를 자름
+                            sourceHeight = mediaHeight;
+                            sourceWidth = mediaHeight * canvasAspect;
+                            sourceX = (mediaWidth - sourceWidth) / 2;
+                            sourceY = 0;
+                        } else {
+                            // 미디어가 더 높음 - 위아래를 자름
+                            sourceWidth = mediaWidth;
+                            sourceHeight = mediaWidth / canvasAspect;
+                            sourceX = 0;
+                            sourceY = (mediaHeight - sourceHeight) / 2;
+                        }
+
+                        // 미디어 먼저 (center crop)
+                        ctx.globalCompositeOperation = 'source-over';
+                        ctx.drawImage(
+                            media,
+                            sourceX, sourceY, sourceWidth, sourceHeight,
+                            0, 0, CANVAS_WIDTH, CANVAS_HEIGHT
+                        );
+
+                        // 점령 영역 마스킹
+                        ctx.globalCompositeOperation = 'destination-in';
+                        ctx.drawImage(territoryCanvas, 0, 0);
+                        ctx.restore();
+
+                        // 보라색 오버레이 추가
+                        ctx.save();
+                        ctx.globalAlpha = 0.2;
+                        ctx.drawImage(territoryCanvas, 0, 0);
+                        ctx.restore();
+                    } else {
+                        // 미디어 크기를 아직 모름: 보라색만
+                        ctx.drawImage(territoryCanvas, 0, 0);
+                    }
                 } else {
-                    // 사진 없으면: 파란색만
+                    // 미디어 없으면: 보라색만
                     ctx.drawImage(territoryCanvas, 0, 0);
                 }
             }
@@ -1343,10 +2442,21 @@
                 gameState.enemies.forEach(enemy => enemy.draw());
             }
 
+            // 3.5. 파워업 아이템
+            if (gameState.powerUps) {
+                gameState.powerUps.forEach(powerup => powerup.draw());
+            }
+
+            // 3.7. 활성 파워업 시각 효과
+            drawActivePowerUpEffects();
+
             // 4. 플레이어
             if (gameState.player) {
                 gameState.player.draw();
             }
+
+            // 5. 파티클 (가장 위에)
+            renderParticles();
         }
 
         // Game loop
@@ -1356,6 +2466,9 @@
                     gameState.player.update();
                 }
                 gameState.enemies.forEach(enemy => enemy.update());
+                updatePowerUps();
+                updateParticles();
+                spawnPowerUp();
             }
 
             render();
@@ -1387,25 +2500,45 @@
             // Create player
             gameState.player = new Player();
 
-            // Create enemies
+            // Create enemies (적 수 감소)
             gameState.enemies = [];
-            const enemyCount = 2 + gameState.level; // More enemies each level
+            // Level 1: 3개, Level 2: 4개, Level 3: 5개, Level 4: 6개, Level 5: 7개
+            const enemyCount = 2 + gameState.level * 1;
             const colors = ['#ff4444', '#ff8800', '#ffff00', '#00ff00', '#00ffff', '#ff00ff'];
 
-            for (let i = 0; i < Math.min(enemyCount, 6); i++) {
+            for (let i = 0; i < Math.min(enemyCount, 10); i++) {
                 const x = 50 + Math.random() * (GRID_WIDTH - 100);
                 const y = 50 + Math.random() * (GRID_HEIGHT - 150);
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 1 + Math.random() * 2 + gameState.level * 0.3;
+                // 적 속도 감소: Level 1(0.8~2.3) → Level 5(1.6~3.1)
+                const speed = 0.8 + Math.random() * 1.5 + gameState.level * 0.2;
                 const vx = Math.cos(angle) * speed;
                 const vy = Math.sin(angle) * speed;
-                gameState.enemies.push(new Enemy(x, y, vx, vy, colors[i % colors.length]));
+                // 레벨 정보 전달
+                const enemy = new Enemy(x, y, vx, vy, colors[i % colors.length], gameState.level);
+
+                gameState.enemies.push(enemy);
             }
 
-            // Load photo
+            // Load photo or video
             const photoIndex = (gameState.level - 1) % PHOTOS.length;
-            gameState.currentPhoto = new Image();
-            gameState.currentPhoto.src = PHOTOS[photoIndex];
+            const isVideo = userUploadedImages.length > 0 && mediaTypes[photoIndex] === 'video';
+
+            if (isVideo) {
+                gameState.currentPhoto = document.createElement('video');
+                gameState.currentPhoto.src = PHOTOS[photoIndex];
+                gameState.currentPhoto.muted = true;
+                gameState.currentPhoto.loop = true;
+                gameState.currentPhoto.autoplay = true;
+                gameState.currentPhoto.playsInline = true;
+                gameState.currentPhoto.setAttribute('controlsList', 'nodownload');
+                gameState.currentPhoto.setAttribute('disablePictureInPicture', 'true');
+                gameState.currentPhoto.setAttribute('oncontextmenu', 'return false;');
+                gameState.currentPhoto.play().catch(e => console.log('Video autoplay prevented:', e));
+            } else {
+                gameState.currentPhoto = new Image();
+                gameState.currentPhoto.src = PHOTOS[photoIndex];
+            }
 
             calculateCapturePercent();
             updateHUD();
@@ -1419,26 +2552,49 @@
             document.getElementById('startScreen').style.display = 'none';
             gameState.phase = 'playing';
             gameState.level = 1;
-            gameState.lives = 3;
+            gameState.lives = 5;
             gameState.unlockedPhotos = [];
             initPhotoGallery();
             initLevel();
             showMobileControls();
+
+            // AudioManager 초기화 (사용자 상호작용 후)
+            audioManager.init();
         }
 
         function showMobileControls() {
             if (isMobileDevice()) {
                 document.getElementById('mobileControls').style.display = 'grid';
+                document.getElementById('toggleControls').style.display = 'flex';
             }
         }
 
         function hideMobileControls() {
             document.getElementById('mobileControls').style.display = 'none';
+            document.getElementById('toggleControls').style.display = 'none';
+        }
+
+        function toggleMobileControls() {
+            const controls = document.getElementById('mobileControls');
+            const toggleBtn = document.getElementById('toggleControls');
+
+            if (controls.style.display === 'none') {
+                controls.style.display = 'grid';
+                toggleBtn.textContent = '🎮';
+                toggleBtn.title = '화살표 버튼 숨기기';
+            } else {
+                controls.style.display = 'none';
+                toggleBtn.textContent = '👆';
+                toggleBtn.title = '화살표 버튼 보이기 (터치 드래그로 조작 가능)';
+            }
         }
 
         // Victory
         function victory() {
             gameState.phase = 'victory';
+
+            // 효과음: 레벨 클리어
+            audioManager.playSound('victory');
 
             const percent = Math.floor((gameState.capturedCount / gameState.totalPixels) * 100);
             document.getElementById('victoryPercent').textContent = `${percent}% 점령 완료!`;
@@ -1448,6 +2604,24 @@
             if (!gameState.unlockedPhotos.includes(PHOTOS[photoIndex])) {
                 gameState.unlockedPhotos.push(PHOTOS[photoIndex]);
                 updatePhotoGallery();
+            }
+
+            // 승리 화면에 획득한 사진 표시
+            const photoUrl = PHOTOS[photoIndex];
+            const isVideo = userUploadedImages.length > 0 && mediaTypes[photoIndex] === 'video';
+            const victoryPhoto = document.getElementById('victoryPhoto');
+            const victoryVideo = document.getElementById('victoryVideo');
+
+            if (isVideo) {
+                victoryPhoto.style.display = 'none';
+                victoryVideo.style.display = 'block';
+                victoryVideo.src = photoUrl;
+                victoryVideo.load();
+                victoryVideo.play().catch(e => console.log('Video autoplay prevented:', e));
+            } else {
+                victoryVideo.style.display = 'none';
+                victoryPhoto.style.display = 'block';
+                victoryPhoto.src = photoUrl;
             }
 
             document.getElementById('victoryScreen').style.display = 'flex';
@@ -1468,7 +2642,7 @@
                 backToMenu();
             } else {
                 gameState.level++;
-                gameState.lives = 3;
+                gameState.lives = 5;
                 gameState.phase = 'playing';
                 initLevel();
             }
@@ -1477,18 +2651,33 @@
         // Restart level
         function restartLevel() {
             document.getElementById('gameOverScreen').style.display = 'none';
-            gameState.lives = 3;
+            gameState.lives = 5;
             gameState.phase = 'playing';
             initLevel();
         }
 
         // Back to menu
         function backToMenu() {
+            // Stop any playing videos
+            if (gameState.currentPhoto && gameState.currentPhoto.tagName === 'VIDEO') {
+                gameState.currentPhoto.pause();
+                gameState.currentPhoto = null;
+            }
+
             document.getElementById('victoryScreen').style.display = 'none';
             document.getElementById('gameOverScreen').style.display = 'none';
             document.getElementById('startScreen').style.display = 'flex';
             gameState.phase = 'menu';
+
+            // 메뉴로 돌아갈 때 화살표 컨트롤 숨김
             hideMobileControls();
+            hideMobileControls();
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            const enabled = audioManager.toggle();
+            document.getElementById('soundToggle').textContent = enabled ? '🔊' : '🔇';
         }
 
         // Photo gallery
@@ -1513,7 +2702,14 @@
                 if (slot) {
                     slot.classList.remove('locked');
                     slot.style.backgroundImage = `url(${url})`;
-                    slot.onclick = () => showPhotoModal(url);
+
+                    // Find the index in PHOTOS array to check if it's a video
+                    const photoIndex = PHOTOS.indexOf(url);
+                    const isVideo = userUploadedImages.length > 0 &&
+                                   photoIndex >= 0 &&
+                                   mediaTypes[photoIndex] === 'video';
+
+                    slot.onclick = () => showPhotoModal(url, isVideo);
                 }
             });
 
@@ -1521,13 +2717,45 @@
                 `${gameState.unlockedPhotos.length}/${PHOTOS.length}`;
         }
 
-        function showPhotoModal(url) {
-            document.getElementById('modalImage').src = url;
+        function showPhotoModal(url, isVideo = false) {
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = '';
+
+            if (isVideo) {
+                const video = document.createElement('video');
+                video.src = url;
+                video.controls = true;
+                video.autoplay = true;
+                video.loop = true;
+                video.muted = false;
+                video.setAttribute('controlsList', 'nodownload');
+                video.setAttribute('disablePictureInPicture', 'true');
+                video.setAttribute('oncontextmenu', 'return false;');
+                modalContent.appendChild(video);
+            } else {
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Photo';
+                img.setAttribute('oncontextmenu', 'return false;');
+                modalContent.appendChild(img);
+            }
+
             document.getElementById('photoModal').style.display = 'flex';
         }
 
         function closePhotoModal() {
+            const modalContent = document.getElementById('modalContent');
+            const videos = modalContent.querySelectorAll('video');
+            videos.forEach(v => v.pause());
+            modalContent.innerHTML = '';
             document.getElementById('photoModal').style.display = 'none';
+        }
+
+        function showVictoryPhotoModal() {
+            const photoIndex = (gameState.level - 1) % PHOTOS.length;
+            const photoUrl = PHOTOS[photoIndex];
+            const isVideo = userUploadedImages.length > 0 && mediaTypes[photoIndex] === 'video';
+            showPhotoModal(photoUrl, isVideo);
         }
 
         // Keyboard input
@@ -1547,56 +2775,130 @@
 
         function setupMobileControls() {
             if (isMobileDevice()) {
-                // Don't show controls yet - wait for game to start
-                // Handle touch events for control buttons
-                const controlBtns = document.querySelectorAll('.control-btn');
+                // 터치 드래그 조작 추가 (캔버스 직접 터치)
+                let touchActive = false;
+                let lastTouchX = 0;
+                let lastTouchY = 0;
 
-                controlBtns.forEach(btn => {
-                    const key = btn.dataset.key;
+                canvas.addEventListener('touchstart', (e) => {
+                    if (gameState.phase !== 'playing') return;
+                    e.preventDefault();
 
-                    // Touch start
-                    btn.addEventListener('touchstart', (e) => {
-                        e.preventDefault();
-                        gameState.keys[key] = true;
-                        btn.classList.add('pressed');
-                    });
+                    const touch = e.touches[0];
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = GRID_WIDTH / rect.width;
+                    const scaleY = GRID_HEIGHT / rect.height;
 
-                    // Touch end
-                    btn.addEventListener('touchend', (e) => {
-                        e.preventDefault();
-                        gameState.keys[key] = false;
-                        btn.classList.remove('pressed');
-                    });
+                    lastTouchX = (touch.clientX - rect.left) * scaleX;
+                    lastTouchY = (touch.clientY - rect.top) * scaleY;
+                    touchActive = true;
+                }, { passive: false });
 
-                    // Touch cancel
-                    btn.addEventListener('touchcancel', (e) => {
-                        e.preventDefault();
-                        gameState.keys[key] = false;
-                        btn.classList.remove('pressed');
-                    });
+                canvas.addEventListener('touchmove', (e) => {
+                    if (!touchActive || gameState.phase !== 'playing' || !gameState.player) return;
+                    e.preventDefault();
 
-                    // Mouse events for testing on desktop
-                    btn.addEventListener('mousedown', (e) => {
-                        e.preventDefault();
-                        gameState.keys[key] = true;
-                        btn.classList.add('pressed');
-                    });
+                    const touch = e.touches[0];
+                    const rect = canvas.getBoundingClientRect();
+                    const scaleX = GRID_WIDTH / rect.width;
+                    const scaleY = GRID_HEIGHT / rect.height;
 
-                    btn.addEventListener('mouseup', (e) => {
-                        e.preventDefault();
-                        gameState.keys[key] = false;
-                        btn.classList.remove('pressed');
-                    });
+                    const touchX = (touch.clientX - rect.left) * scaleX;
+                    const touchY = (touch.clientY - rect.top) * scaleY;
 
-                    btn.addEventListener('mouseleave', (e) => {
-                        gameState.keys[key] = false;
-                        btn.classList.remove('pressed');
-                    });
-                });
+                    // 터치 위치로 플레이어 이동
+                    const dx = touchX - gameState.player.x;
+                    const dy = touchY - gameState.player.y;
+                    const distance = Math.hypot(dx, dy);
+
+                    if (distance > 5) {
+                        // 터치 위치 방향으로 이동
+                        const moveSpeed = Math.min(gameState.player.speed, distance * 0.5);
+                        gameState.player.x += (dx / distance) * moveSpeed;
+                        gameState.player.y += (dy / distance) * moveSpeed;
+
+                        // 경계 체크
+                        gameState.player.x = Math.max(1, Math.min(GRID_WIDTH - 1, gameState.player.x));
+                        gameState.player.y = Math.max(1, Math.min(GRID_HEIGHT - 1, gameState.player.y));
+                    }
+
+                    lastTouchX = touchX;
+                    lastTouchY = touchY;
+                }, { passive: false });
+
+                canvas.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    touchActive = false;
+                }, { passive: false });
+
+                canvas.addEventListener('touchcancel', (e) => {
+                    e.preventDefault();
+                    touchActive = false;
+                }, { passive: false });
 
                 // Resize canvas for mobile
                 resizeCanvasForMobile();
             }
+
+            // 화살표 버튼 조작 (모바일/데스크톱 공통)
+            const controlBtns = document.querySelectorAll('.control-btn');
+            console.log('Control buttons found:', controlBtns.length);
+
+            controlBtns.forEach(btn => {
+                const key = btn.dataset.key;
+                console.log('Setting up button:', key);
+
+                // Touch events (모바일)
+                btn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Touch start:', key);
+                    gameState.keys[key] = true;
+                    btn.classList.add('pressed');
+                }, { passive: false });
+
+                btn.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Touch end:', key);
+                    gameState.keys[key] = false;
+                    btn.classList.remove('pressed');
+                }, { passive: false });
+
+                btn.addEventListener('touchcancel', (e) => {
+                    e.preventDefault();
+                    gameState.keys[key] = false;
+                    btn.classList.remove('pressed');
+                }, { passive: false });
+
+                // Mouse events (데스크톱 테스트용)
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Mouse down:', key);
+                    gameState.keys[key] = true;
+                    btn.classList.add('pressed');
+                });
+
+                btn.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    console.log('Mouse up:', key);
+                    gameState.keys[key] = false;
+                    btn.classList.remove('pressed');
+                });
+
+                btn.addEventListener('mouseleave', (e) => {
+                    gameState.keys[key] = false;
+                    btn.classList.remove('pressed');
+                });
+
+                // Click event (추가 폴백)
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Click:', key);
+                });
+            });
         }
 
         function resizeCanvasForMobile() {
@@ -1621,6 +2923,9 @@
         // Initialize mobile controls
         setupMobileControls();
 
+        // 초기에는 화살표 컨트롤 숨김 (게임 시작 시에만 표시)
+        hideMobileControls();
+
         // Handle window resize
         window.addEventListener('resize', () => {
             if (isMobileDevice()) {
@@ -1634,6 +2939,317 @@
                 e.preventDefault();
             }
         }, { passive: false });
+
+        // Image/Video Upload Functions
+        function handleImageUpload(event) {
+            const files = event.target.files;
+
+            if (!files || files.length === 0) return;
+
+            // Clear previous uploads
+            userUploadedImages = [];
+            mediaTypes = [];
+
+            const maxImages = 5;
+            const filesToProcess = Math.min(files.length, maxImages);
+
+            let processedCount = 0;
+
+            for (let i = 0; i < filesToProcess; i++) {
+                const file = files[i];
+
+                if (!file.type.startsWith('image/') && !file.type.startsWith('video/')) {
+                    continue;
+                }
+
+                const isVideo = file.type.startsWith('video/');
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    userUploadedImages.push(e.target.result);
+                    mediaTypes.push(isVideo ? 'video' : 'image');
+                    processedCount++;
+
+                    if (processedCount === filesToProcess) {
+                        finishImageUpload();
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function finishImageUpload() {
+            if (userUploadedImages.length > 0) {
+                PHOTOS = [...userUploadedImages];
+
+                // Pad with default images if less than 5
+                while (PHOTOS.length < 5) {
+                    PHOTOS.push(DEFAULT_PHOTOS[PHOTOS.length % DEFAULT_PHOTOS.length]);
+                    // Default photos are always images
+                    if (mediaTypes.length < PHOTOS.length) {
+                        mediaTypes.push('image');
+                    }
+                }
+
+                updateImagePreview();
+            }
+        }
+
+        function useDefaultImages() {
+            userUploadedImages = [];
+            mediaTypes = [];
+            PHOTOS = [...DEFAULT_PHOTOS];
+            updateImagePreview();
+            document.getElementById('imageUpload').value = '';
+        }
+
+        function removeImage(index) {
+            userUploadedImages.splice(index, 1);
+            mediaTypes.splice(index, 1);
+
+            if (userUploadedImages.length === 0) {
+                useDefaultImages();
+            } else {
+                PHOTOS = [...userUploadedImages];
+                while (PHOTOS.length < 5) {
+                    PHOTOS.push(DEFAULT_PHOTOS[PHOTOS.length % DEFAULT_PHOTOS.length]);
+                    // Default photos are always images
+                    if (mediaTypes.length < PHOTOS.length) {
+                        mediaTypes.push('image');
+                    }
+                }
+                updateImagePreview();
+            }
+        }
+
+        function updateImagePreview() {
+            const previewContainer = document.getElementById('imagePreview');
+            const countDisplay = document.getElementById('imageCount');
+
+            previewContainer.innerHTML = '';
+
+            const imagesToShow = userUploadedImages.length > 0 ? userUploadedImages : PHOTOS.slice(0, 5);
+
+            imagesToShow.forEach((src, index) => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+
+                const isVideo = userUploadedImages.length > 0 && mediaTypes[index] === 'video';
+
+                if (isVideo) {
+                    // 동영상 미리보기
+                    const video = document.createElement('video');
+                    video.src = src;
+                    video.muted = true;
+                    video.loop = true;
+                    video.autoplay = true;
+                    video.playsInline = true;
+                    video.setAttribute('controlsList', 'nodownload');
+                    video.setAttribute('disablePictureInPicture', 'true');
+                    video.setAttribute('oncontextmenu', 'return false;');
+                    previewItem.appendChild(video);
+
+                    const videoIcon = document.createElement('div');
+                    videoIcon.className = 'video-icon';
+                    videoIcon.textContent = 'VIDEO';
+                    previewItem.appendChild(videoIcon);
+                } else {
+                    // 이미지 미리보기
+                    previewItem.style.backgroundImage = `url(${src})`;
+                }
+
+                if (userUploadedImages.length > 0) {
+                    const removeBtn = document.createElement('button');
+                    removeBtn.className = 'remove-btn';
+                    removeBtn.innerHTML = '×';
+                    removeBtn.onclick = () => removeImage(index);
+                    previewItem.appendChild(removeBtn);
+                }
+
+                previewContainer.appendChild(previewItem);
+            });
+
+            const imageCount = userUploadedImages.length > 0 ? userUploadedImages.length : PHOTOS.length;
+            countDisplay.textContent = `미디어: ${imageCount}개 (최대 5개)`;
+        }
+
+        // Initialize preview with default images
+        updateImagePreview();
+
+        // Content Protection - Prevent downloading/copying
+        function preventContentProtection() {
+            // Prevent right-click context menu
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Prevent drag and drop
+            document.addEventListener('dragstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Prevent text selection on canvas and media
+            canvas.addEventListener('selectstart', function(e) {
+                e.preventDefault();
+                return false;
+            });
+
+            // Prevent image/video saving via keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Prevent Ctrl+S (Save)
+                if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                    e.preventDefault();
+                    return false;
+                }
+                // Prevent F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U (Developer tools shortcuts)
+                // Commented out to not interfere with debugging, uncomment for production
+                /*
+                if (e.key === 'F12' ||
+                    ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) ||
+                    ((e.ctrlKey || e.metaKey) && e.key === 'u')) {
+                    e.preventDefault();
+                    return false;
+                }
+                */
+            });
+
+            // Apply to all images and videos dynamically
+            document.addEventListener('DOMNodeInserted', function(e) {
+                if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') {
+                    e.target.addEventListener('contextmenu', function(e) {
+                        e.preventDefault();
+                        return false;
+                    });
+                    e.target.addEventListener('dragstart', function(e) {
+                        e.preventDefault();
+                        return false;
+                    });
+                }
+            });
+        }
+
+        // AudioManager 클래스: 프로시저럴 사운드 생성
+        class AudioManager {
+            constructor() {
+                this.audioContext = null;
+                this.masterGain = null;
+                this.sfxEnabled = true;
+                this.sfxVolume = 0.5;
+            }
+
+            init() {
+                try {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    this.masterGain = this.audioContext.createGain();
+                    this.masterGain.connect(this.audioContext.destination);
+                    this.masterGain.gain.value = this.sfxVolume;
+                } catch (e) {
+                    console.warn('Web Audio API not supported:', e);
+                }
+            }
+
+            playSound(type) {
+                if (!this.sfxEnabled || !this.audioContext) return;
+
+                const now = this.audioContext.currentTime;
+
+                switch(type) {
+                    case 'draw':
+                        // 선 그리기: 부드러운 휙 소리 (300Hz → 200Hz)
+                        this.playSweep(now, 300, 200, 0.1, 'sine', 0.3);
+                        break;
+
+                    case 'capture':
+                        // 영역 점령: 3음 화음 (C-E-G)
+                        this.playChord(now, [261.63, 329.63, 392.00], 0.3, 0.4);
+                        break;
+
+                    case 'item':
+                        // 아이템 획득: 밝은 딩 소리 (800Hz)
+                        this.playTone(now, 800, 0.2, 'sine', 0.5);
+                        break;
+
+                    case 'death':
+                        // 충돌 사망: 폭발음 (200Hz → 50Hz sawtooth)
+                        this.playSweep(now, 200, 50, 0.4, 'sawtooth', 0.6);
+                        break;
+
+                    case 'victory':
+                        // 레벨 클리어: 팬파레 멜로디 (도-미-솔-도)
+                        this.playMelody(now, [261.63, 329.63, 392.00, 523.25]);
+                        break;
+                }
+            }
+
+            playSweep(startTime, startFreq, endFreq, duration, type = 'sine', volume = 0.5) {
+                const osc = this.audioContext.createOscillator();
+                const gain = this.audioContext.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(startFreq, startTime);
+                osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+
+                gain.gain.setValueAtTime(volume, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            }
+
+            playTone(startTime, frequency, duration, type = 'sine', volume = 0.5) {
+                const osc = this.audioContext.createOscillator();
+                const gain = this.audioContext.createGain();
+
+                osc.type = type;
+                osc.frequency.value = frequency;
+
+                gain.gain.setValueAtTime(volume, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            }
+
+            playChord(startTime, frequencies, duration, volume = 0.5) {
+                frequencies.forEach(freq => {
+                    this.playTone(startTime, freq, duration, 'sine', volume / frequencies.length);
+                });
+            }
+
+            playMelody(startTime, frequencies) {
+                const noteDuration = 0.2;
+                frequencies.forEach((freq, i) => {
+                    this.playTone(startTime + i * noteDuration, freq, noteDuration, 'sine', 0.4);
+                });
+            }
+
+            toggle() {
+                this.sfxEnabled = !this.sfxEnabled;
+                return this.sfxEnabled;
+            }
+
+            setVolume(volume) {
+                this.sfxVolume = volume;
+                if (this.masterGain) {
+                    this.masterGain.gain.value = volume;
+                }
+            }
+        }
+
+        // AudioManager 인스턴스
+        const audioManager = new AudioManager();
+
+        // Initialize content protection
+        preventContentProtection();
 
         // Start game loop
         gameLoop();
