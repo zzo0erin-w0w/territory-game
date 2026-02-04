@@ -195,75 +195,310 @@
             background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, transparent 100%);
         }
 
+        /* Floating Card Collection System */
         #photoGallery {
-            position: absolute;
-            top: 16px;
-            right: -240px;
-            width: 220px;
-            background: rgba(15, 8, 32, 0.7);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            padding: 20px;
-            border-radius: 16px;
-            border: 1px solid rgba(139, 92, 246, 0.3);
+            position: fixed;
+            top: 120px;
+            left: 16px;
+            z-index: 100;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        #photoGallery.collapsed {
+            width: 64px;
+            height: 64px;
+        }
+
+        #photoGallery.expanded {
+            width: auto;
+            max-width: calc(100vw - 32px);
+        }
+
+        /* Floating Button - Collapsed State */
+        .gallery-toggle {
+            position: relative;
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.15), rgba(255, 0, 255, 0.15));
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 2px solid rgba(0, 255, 255, 0.4);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             box-shadow:
-                0 8px 32px rgba(0, 0, 0, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.1);
-            animation: slideIn 1s ease-out;
+                0 8px 32px rgba(0, 255, 255, 0.3),
+                0 0 60px rgba(255, 0, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            animation: galleryPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes galleryPulse {
+            0%, 100% {
+                box-shadow:
+                    0 8px 32px rgba(0, 255, 255, 0.3),
+                    0 0 60px rgba(255, 0, 255, 0.2),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                box-shadow:
+                    0 8px 40px rgba(0, 255, 255, 0.5),
+                    0 0 80px rgba(255, 0, 255, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        .gallery-toggle:active {
+            transform: scale(0.95);
+        }
+
+        .gallery-icon {
+            font-size: 28px;
+            filter: drop-shadow(0 0 8px rgba(0, 255, 255, 0.8));
+            transition: transform 0.3s;
+        }
+
+        #photoGallery.expanded .gallery-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Count Badge */
+        .gallery-badge {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 28px;
+            height: 28px;
+            padding: 0 8px;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            border: 2px solid rgba(0, 0, 0, 0.5);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Azeret Mono', monospace;
+            font-size: 13px;
+            font-weight: 900;
+            color: #000;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
+            box-shadow:
+                0 4px 12px rgba(0, 255, 255, 0.6),
+                0 0 20px rgba(255, 0, 255, 0.4);
+            animation: badgePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes badgePop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Card Container - Expanded State */
+        .gallery-cards {
+            display: none;
+            position: relative;
+            margin-top: 12px;
+            padding: 16px;
+            background: linear-gradient(135deg, rgba(15, 8, 32, 0.85), rgba(30, 16, 64, 0.85));
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow:
+                0 16px 64px rgba(0, 0, 0, 0.6),
+                0 0 80px rgba(0, 255, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                inset 0 -1px 0 rgba(0, 255, 255, 0.2);
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .gallery-cards::-webkit-scrollbar {
+            display: none;
+        }
+
+        #photoGallery.expanded .gallery-cards {
+            display: block;
+        }
+
+        #photoGallery.expanded .gallery-toggle {
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
+            border-color: rgba(255, 0, 255, 0.5);
+        }
+
+        /* Cards Grid */
+        #photoGrid {
+            display: flex;
+            gap: 12px;
+            padding: 4px;
         }
 
         #photoGallery h3 {
-            margin-bottom: 16px;
-            color: #8b5cf6;
-            font-size: 16px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-family: 'Azeret Mono', monospace;
-            text-shadow: 0 0 10px rgba(139, 92, 246, 0.5);
+            display: none;
         }
 
+        /* Swipe Indicator */
+        .swipe-indicator {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 20px;
+            opacity: 0.6;
+            animation: swipeHint 2s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes swipeHint {
+            0%, 100% {
+                transform: translateX(-50%) translateX(-8px);
+                opacity: 0.4;
+            }
+            50% {
+                transform: translateX(-50%) translateX(8px);
+                opacity: 0.8;
+            }
+        }
+
+        .gallery-cards:hover .swipe-indicator,
+        .gallery-cards:active .swipe-indicator {
+            opacity: 0;
+        }
+
+        /* New Photo Unlock Notification */
+        @keyframes unlockNotification {
+            0% {
+                transform: scale(0.8) translateY(20px);
+                opacity: 0;
+            }
+            10% {
+                transform: scale(1.2) translateY(0);
+                opacity: 1;
+            }
+            90% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0.9) translateY(-10px);
+                opacity: 0;
+            }
+        }
+
+        .photo-slot.just-unlocked {
+            animation: unlockNotification 2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* Auto-expand on first unlock */
+        #photoGallery.auto-expand {
+            animation: autoExpandGallery 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes autoExpandGallery {
+            0% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* Collectible Card Slots */
         .photo-slot {
-            width: 85px;
-            height: 85px;
-            margin: 6px;
-            border: 2px solid rgba(139, 92, 246, 0.4);
-            border-radius: 12px;
-            display: inline-block;
+            width: 80px;
+            height: 100px;
+            flex-shrink: 0;
+            border: 3px solid rgba(0, 255, 255, 0.4);
+            border-radius: 16px;
             background-size: cover;
             background-position: center;
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
             position: relative;
             overflow: hidden;
+            box-shadow:
+                0 8px 24px rgba(0, 0, 0, 0.5),
+                0 0 40px rgba(0, 255, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .photo-slot::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(236, 72, 153, 0.2));
+            inset: -50%;
+            background: conic-gradient(
+                from 0deg,
+                transparent,
+                rgba(0, 255, 255, 0.3),
+                transparent,
+                rgba(255, 0, 255, 0.3),
+                transparent
+            );
+            animation: cardRotate 4s linear infinite;
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.4s;
         }
 
-        .photo-slot:hover {
-            transform: scale(1.1) translateY(-4px);
-            border-color: #8b5cf6;
-            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+        @keyframes cardRotate {
+            100% { transform: rotate(360deg); }
         }
 
-        .photo-slot:hover::before {
+        .photo-slot::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 13px;
+            pointer-events: none;
+        }
+
+        .photo-slot:active {
+            transform: scale(0.95) translateY(2px);
+        }
+
+        /* Unlocked Card State */
+        .photo-slot:not(.locked) {
+            border-color: rgba(0, 255, 255, 0.8);
+            animation: cardGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes cardGlow {
+            0%, 100% {
+                box-shadow:
+                    0 8px 24px rgba(0, 0, 0, 0.5),
+                    0 0 40px rgba(0, 255, 255, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            }
+            50% {
+                box-shadow:
+                    0 8px 32px rgba(0, 0, 0, 0.6),
+                    0 0 60px rgba(0, 255, 255, 0.7),
+                    0 0 100px rgba(255, 0, 255, 0.4),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            }
+        }
+
+        .photo-slot:not(.locked)::before {
             opacity: 1;
         }
 
+        .photo-slot:not(.locked):hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: rgba(255, 0, 255, 0.8);
+        }
+
+        /* Locked Card State */
         .photo-slot.locked {
-            background: rgba(255, 255, 255, 0.05);
-            border-color: rgba(139, 92, 246, 0.2);
-            position: relative;
+            background: linear-gradient(135deg, rgba(20, 10, 40, 0.9), rgba(40, 20, 60, 0.9));
+            border-color: rgba(100, 100, 150, 0.3);
+            box-shadow:
+                0 4px 16px rgba(0, 0, 0, 0.6),
+                inset 0 0 30px rgba(0, 0, 0, 0.8);
         }
 
         .photo-slot.locked::after {
@@ -273,7 +508,8 @@
             left: 50%;
             transform: translate(-50%, -50%);
             font-size: 32px;
-            filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.8));
+            z-index: 10;
         }
 
         #startScreen, #victoryScreen, #gameOverScreen {
@@ -775,43 +1011,63 @@
                 padding-top: 80px;
             }
 
+            /* Mobile Optimized Gallery */
             #photoGallery {
-                position: fixed;
-                top: auto;
-                bottom: 100px;
-                right: 10px;
-                left: auto;
-                width: auto;
-                padding: 8px;
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                gap: 6px;
-                background: rgba(15, 8, 32, 0.3);
-                pointer-events: none;
+                top: 80px;
+                left: 12px;
             }
 
-            #photoGallery h3 {
-                font-size: 10px;
-                margin: 0 0 6px 0;
-                writing-mode: horizontal-tb;
-                text-align: center;
+            #photoGallery.collapsed {
+                width: 56px;
+                height: 56px;
+            }
+
+            .gallery-toggle {
+                width: 56px;
+                height: 56px;
+                border-width: 2px;
+            }
+
+            .gallery-icon {
+                font-size: 24px;
+            }
+
+            .gallery-badge {
+                top: -4px;
+                right: -4px;
+                min-width: 24px;
+                height: 24px;
+                padding: 0 6px;
+                font-size: 11px;
+                border-radius: 12px;
+            }
+
+            .gallery-cards {
+                margin-top: 8px;
+                padding: 12px;
+                border-radius: 20px;
+                max-width: calc(100vw - 24px);
             }
 
             #photoGrid {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
+                gap: 8px;
             }
 
             .photo-slot {
-                width: 48px;
-                height: 48px;
-                margin: 0;
+                width: 64px;
+                height: 80px;
+                border-width: 2px;
+                border-radius: 12px;
             }
 
             .photo-slot.locked::after {
-                font-size: 20px;
+                font-size: 24px;
+            }
+
+            /* Smooth scroll for card carousel */
+            .gallery-cards {
+                scroll-behavior: smooth;
+                -webkit-overflow-scrolling: touch;
             }
 
             #mobileControls {
@@ -946,9 +1202,16 @@
             <div id="progressFill">0%</div>
         </div>
 
-        <div id="photoGallery">
-            <h3>Photos: <span id="photoCount">0/5</span></h3>
-            <div id="photoGrid"></div>
+        <div id="photoGallery" class="collapsed">
+            <div class="gallery-toggle" onclick="togglePhotoGallery()">
+                <span class="gallery-icon">📸</span>
+                <div class="gallery-badge">
+                    <span id="photoCount">0/5</span>
+                </div>
+            </div>
+            <div class="gallery-cards">
+                <div id="photoGrid"></div>
+            </div>
         </div>
 
         <div id="startScreen">
@@ -1122,7 +1385,8 @@
             powerUps: [],
             activePowerUps: { speed: 0, shield: 0, freeze: 0 },
             particles: [],
-            spawnTimer: 0
+            spawnTimer: 0,
+            lastCalculateTime: 0
         };
 
         // Player class
@@ -1214,6 +1478,7 @@
                 console.log('Path start:', this.path[0], 'end:', this.path[this.path.length - 1]);
 
                 // Mark path on territory (두껍게 그려서 확실히 벽 역할)
+                // Optimized: Directly mark on both territory and tempTerritory
                 for (let i = 0; i < this.path.length; i++) {
                     const point = this.path[i];
 
@@ -1224,6 +1489,8 @@
                             const y = point.y + dy;
                             if (y >= 0 && y < GRID_HEIGHT && x >= 0 && x < GRID_WIDTH) {
                                 gameState.tempTerritory[y][x] = 2;
+                                // Also mark on territory immediately (performance optimization)
+                                gameState.territory[y][x] = 1;
                             }
                         }
                     }
@@ -1893,21 +2160,13 @@
             }
         }
 
-        // Territory capture algorithm (improved)
+        // Territory capture algorithm (optimized for mobile)
         function captureTerritory() {
             console.log('📍 captureTerritory called');
 
-            // Create temporary copy with path marked
-            const temp = gameState.tempTerritory.map(row => [...row]);
-
-            // 중요: 선을 먼저 captured territory로 바꿔서 벽 역할 하도록!
-            for (let y = 0; y < GRID_HEIGHT; y++) {
-                for (let x = 0; x < GRID_WIDTH; x++) {
-                    if (temp[y][x] === 2) {
-                        temp[y][x] = 1; // 선을 벽으로
-                    }
-                }
-            }
+            // Create temporary copy with path marked as wall (선을 벽으로 변환)
+            // Optimized: Convert line (2) to wall (1) during copy
+            const temp = gameState.tempTerritory.map(row => row.map(cell => cell === 2 ? 1 : cell));
 
             // Find all separate regions of uncaptured territory
             const regions = [];
@@ -1983,18 +2242,11 @@
                 }
             });
 
-            // Also capture the path (line) itself - 선도 점령 영역으로
-            for (let y = 0; y < GRID_HEIGHT; y++) {
-                for (let x = 0; x < GRID_WIDTH; x++) {
-                    if (gameState.tempTerritory[y][x] === 2) {
-                        gameState.territory[y][x] = 1;
-                        gameState.tempTerritory[y][x] = 1;
-                        capturedCount++;
-                    }
-                }
-            }
+            // Sync tempTerritory: path (2) is already in territory (1) from completePath()
+            // Just update tempTerritory for consistency (no full grid scan needed)
+            // The line itself was already captured in completePath() for performance
 
-            console.log('✅ Newly captured pixels:', capturedCount);
+            console.log('✅ Newly captured pixels:', capturedCount, '(regions only, line was pre-captured)');
 
             calculateCapturePercent();
 
@@ -2043,9 +2295,10 @@
         function floodFillRegion(grid, startX, startY, visited) {
             const region = [];
             const queue = [{x: startX, y: startY}];
+            let queueIndex = 0;
 
-            while (queue.length > 0) {
-                const {x, y} = queue.shift();
+            while (queueIndex < queue.length) {
+                const {x, y} = queue[queueIndex++];
 
                 if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) continue;
                 if (visited[y][x]) continue;
@@ -2063,13 +2316,14 @@
             return region;
         }
 
-        // Flood fill algorithm
+        // Flood fill algorithm (optimized for performance)
         function floodFill(grid, startX, startY, targetValue, fillValue) {
             const queue = [{x: startX, y: startY}];
             const visited = new Set();
+            let queueIndex = 0;
 
-            while (queue.length > 0) {
-                const {x, y} = queue.shift();
+            while (queueIndex < queue.length) {
+                const {x, y} = queue[queueIndex++];
                 const key = `${x},${y}`;
 
                 if (visited.has(key)) continue;
@@ -2086,8 +2340,17 @@
             }
         }
 
-        // Calculate capture percentage
-        function calculateCapturePercent() {
+        // Calculate capture percentage (throttled for performance)
+        function calculateCapturePercent(force = false) {
+            const now = Date.now();
+
+            // Throttle: 최소 100ms 간격으로만 계산 (모바일 성능 최적화)
+            if (!force && now - gameState.lastCalculateTime < 100) {
+                return;
+            }
+
+            gameState.lastCalculateTime = now;
+
             let captured = 0;
             for (let y = 0; y < GRID_HEIGHT; y++) {
                 for (let x = 0; x < GRID_WIDTH; x++) {
@@ -2547,7 +2810,7 @@
                 gameState.currentPhoto.src = PHOTOS[photoIndex];
             }
 
-            calculateCapturePercent();
+            calculateCapturePercent(true); // force = true for initial calculation
             updateHUD();
 
             // 초기 영역 캔버스 생성
@@ -2699,18 +2962,56 @@
                 grid.appendChild(slot);
             });
 
+            // Add swipe indicator for mobile (only if more than 3 cards)
+            if (isMobileDevice() && PHOTOS.length > 3) {
+                const galleryCards = document.querySelector('.gallery-cards');
+                let swipeIndicator = galleryCards.querySelector('.swipe-indicator');
+
+                if (!swipeIndicator) {
+                    swipeIndicator = document.createElement('div');
+                    swipeIndicator.className = 'swipe-indicator';
+                    swipeIndicator.textContent = '👉';
+                    galleryCards.appendChild(swipeIndicator);
+
+                    // Hide indicator after first scroll
+                    galleryCards.addEventListener('scroll', () => {
+                        swipeIndicator.style.opacity = '0';
+                    }, { once: true });
+                }
+            }
+
             updatePhotoGallery();
         }
 
         function updatePhotoGallery() {
             const slots = document.querySelectorAll('.photo-slot');
+            let hasNewUnlock = false;
+
             gameState.unlockedPhotos.forEach((url, i) => {
                 const slot = Array.from(slots).find(s => s.dataset.url === url);
-                if (slot) {
+                if (slot && slot.classList.contains('locked')) {
+                    // New unlock detected!
+                    hasNewUnlock = true;
                     slot.classList.remove('locked');
+                    slot.classList.add('just-unlocked');
                     slot.style.backgroundImage = `url(${url})`;
 
+                    // Remove animation class after it completes
+                    setTimeout(() => {
+                        slot.classList.remove('just-unlocked');
+                    }, 2000);
+
                     // Find the index in PHOTOS array to check if it's a video
+                    const photoIndex = PHOTOS.indexOf(url);
+                    const isVideo = userUploadedImages.length > 0 &&
+                                   photoIndex >= 0 &&
+                                   mediaTypes[photoIndex] === 'video';
+
+                    slot.onclick = () => showPhotoModal(url, isVideo);
+                } else if (slot && !slot.classList.contains('locked')) {
+                    // Already unlocked, just update
+                    slot.style.backgroundImage = `url(${url})`;
+
                     const photoIndex = PHOTOS.indexOf(url);
                     const isVideo = userUploadedImages.length > 0 &&
                                    photoIndex >= 0 &&
@@ -2720,8 +3021,48 @@
                 }
             });
 
+            // Auto-expand gallery on new unlock
+            if (hasNewUnlock) {
+                const gallery = document.getElementById('photoGallery');
+                if (gallery.classList.contains('collapsed')) {
+                    gallery.classList.remove('collapsed');
+                    gallery.classList.add('expanded');
+                    gallery.classList.add('auto-expand');
+
+                    // Remove auto-expand animation class
+                    setTimeout(() => {
+                        gallery.classList.remove('auto-expand');
+                    }, 600);
+
+                    // Auto-collapse after 5 seconds
+                    setTimeout(() => {
+                        if (gallery.classList.contains('expanded')) {
+                            gallery.classList.remove('expanded');
+                            gallery.classList.add('collapsed');
+                        }
+                    }, 5000);
+                }
+            }
+
             document.getElementById('photoCount').textContent =
                 `${gameState.unlockedPhotos.length}/${PHOTOS.length}`;
+        }
+
+        // Toggle photo gallery expanded/collapsed
+        function togglePhotoGallery() {
+            const gallery = document.getElementById('photoGallery');
+            const isCollapsed = gallery.classList.contains('collapsed');
+
+            if (isCollapsed) {
+                gallery.classList.remove('collapsed');
+                gallery.classList.add('expanded');
+
+                // Play expand sound
+                audioManager.playSound('powerup');
+            } else {
+                gallery.classList.remove('expanded');
+                gallery.classList.add('collapsed');
+            }
         }
 
         function showPhotoModal(url, isVideo = false) {
